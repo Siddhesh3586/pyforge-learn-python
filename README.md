@@ -79,3 +79,26 @@ hain, XP aur quiz best mein bada wala rehta hai, playground code naya wala rehta
 Password website/localStorage mein kabhi save nahi hota.
 
 Galti hui toh koi baat nahi — sabse hoti hai. 🙌
+
+## Improvement bundle (daily challenge, badges, practice, PWA)
+
+- **📅 Aaj ka Challenge:** roz IST date se naya mini challenge (21 ka bank),
+  auto-check, hint, jawab, pehli baar poora karne pe +15 XP (din mein ek baar).
+- **🏅 Badges:** 12 badges (pehla kadam, XP, streak, quiz master, daily hero,
+  program maker, yaad pakka…) — home aur profile dono pe shelf.
+- **🃏 Practice hub:** 28 revision flashcards (palto, "Yaad hai / Phir dikhao",
+  shuffle) aur **📓 Galti Diary** — quiz mein galat hue sawaal sahi jawab ke
+  saath apne aap save, "samajh gaya" pe hat jate hain.
+- **💾 Mere Programs:** playground code naam deke save/load/rename/delete
+  (30 tak), share link se code dost ko bhejo (`#code=` link seedha khulta hai).
+- **📲 PWA:** home screen pe app jaisa install, offline app shell, naya version
+  aane pe refresh banner. Pehla Python Run internet se engine lata hai; uske
+  baad engine bhi cache se chal sakta hai (best-effort).
+- **Editor:** auto-indent, bracket/quote auto-close, A−/A+ akshar size,
+  poori-screen editor. **🔊 Suno** button lesson padh ke sunata hai.
+- **🔥 Streak calendar:** pichhle 28 din ke dots + hafta goal (7 mein 5 din).
+- **📸 Progress card / 🏆 Certificate PNG:** download ya share karo.
+
+Yeh sab progress account ke saath sync hoti hai (badges/daily/flashcards jud
+jate hain, galti diary aur programs latest-by-id merge hote hain, delete
+tombstone se dusre device pe bhi lagta hai).

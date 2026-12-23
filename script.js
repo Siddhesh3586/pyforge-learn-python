@@ -10,7 +10,9 @@
   function defaultState() {
     return { done: [], exerciseDone: [], xp: 0, quizBest: 0, streakDates: [],
              playground: null, playgroundUpdatedAt: 0, certName: "",
-             celebrated: false, updatedAt: 0 };
+             celebrated: false, badges: [], dailyDone: [], flashKnown: [],
+             mistakes: [], programs: [], editorPrefs: { fontSize: 16 },
+             editorPrefsUpdatedAt: 0, installDismissed: false, updatedAt: 0 };
   }
   function normalizeState(input) {
     if (window.PyForgeAuth && window.PyForgeAuth.normalizeProgress) {
@@ -40,9 +42,20 @@
   }
 
   function todayKey() {
+    /* India (IST) calendar date — daily challenge/streak sabke liye ek saath badle. */
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata",
+        year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      if (/^\d{4}-\d{2}-\d{2}$/.test(parts)) return parts;
+    } catch (e) {}
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
            String(d.getDate()).padStart(2, "0");
+  }
+  function istDateOffset(daysAgo) {
+    var base = new Date(todayKey() + "T12:00:00Z");
+    base.setUTCDate(base.getUTCDate() - daysAgo);
+    return base.toISOString().slice(0, 10);
   }
   function touchStreak() {
     var t = todayKey();
@@ -51,14 +64,9 @@
   function streakCount() {
     var set = {};
     state.streakDates.forEach(function (d) { set[d] = true; });
-    var count = 0, d = new Date();
-    if (!set[todayKey()]) d.setDate(d.getDate() - 1); /* kal tak ki streak aaj bhi zinda */
-    while (true) {
-      var k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
-              String(d.getDate()).padStart(2, "0");
-      if (!set[k]) break;
-      count++; d.setDate(d.getDate() - 1);
-    }
+    var count = 0;
+    var startAgo = set[todayKey()] ? 0 : 1; /* kal tak ki streak aaj bhi zinda */
+    while (set[istDateOffset(startAgo + count)]) count++;
     return count;
   }
   var LEVELS = ["Naya Khiladi", "Seekhne Wala", "Code Dost", "Python Yodha", "Code Ustad", "Python Raja"];
@@ -70,6 +78,7 @@
     if (n <= 0) return;
     state.xp += n; touchStreak(); save(); renderProgress();
     toast("⭐ +" + n + " XP" + (why ? " — " + why : ""));
+    if (window.PyForgeFeatures) window.PyForgeFeatures.checkBadges();
   }
 
   /* ---------------- helpers ---------------- */
@@ -307,7 +316,12 @@
     editor.className = "editor";
     editor.innerHTML =
       '<div class="editor-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<span class="editor-title">' + esc(opts.title || "mera_code.py") + "</span></div>" +
+      '<span class="editor-title">' + esc(opts.title || "mera_code.py") + "</span>" +
+      '<span class="editor-tools">' +
+      '<button type="button" class="editor-tool" data-font-dec aria-label="Code ke akshar chhote karo">A−</button>' +
+      '<button type="button" class="editor-tool" data-font-inc aria-label="Code ke akshar bade karo">A+</button>' +
+      '<button type="button" class="editor-tool" data-editor-full aria-label="Editor poori screen karo" aria-pressed="false">⛶</button>' +
+      "</span></div>" +
       '<div class="editor-body"><div class="line-nums" aria-hidden="true"><span class="line-nums-inner">1</span></div></div>';
     var body = editor.querySelector(".editor-body");
     var nums = editor.querySelector(".line-nums");
@@ -333,7 +347,8 @@
       for (var i = 1; i <= n; i++) s += i + (i < n ? "\n" : "");
       numsInner.textContent = s;
       ta.style.height = "auto";
-      var maxHeight = Math.min(window.innerHeight * 0.52, 420);
+      var maxHeight = wrap.classList.contains("editor-fullscreen") ?
+        window.innerHeight * 0.62 : Math.min(window.innerHeight * 0.52, 420);
       ta.style.height = Math.max(132, Math.min(ta.scrollHeight, maxHeight)) + "px";
       numsInner.style.transform = "translateY(" + (-ta.scrollTop) + "px)";
     }
@@ -361,14 +376,83 @@
     ta.addEventListener("scroll", function () {
       numsInner.style.transform = "translateY(" + (-ta.scrollTop) + "px)";
     });
+    function insertAtCursor(text, cursorBack) {
+      var start = ta.selectionStart;
+      ta.setRangeText(text, start, ta.selectionEnd, "end");
+      if (cursorBack) ta.setSelectionRange(start + text.length - cursorBack, start + text.length - cursorBack);
+      ta.dispatchEvent(new Event("input"));
+    }
+    var PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
+    var CLOSERS = { ")": true, "]": true, "}": true, '"': true, "'": true };
     ta.addEventListener("keydown", function (e) {
       if (e.key === "Tab") {
         e.preventDefault();
-        var start = ta.selectionStart;
-        ta.setRangeText("    ", start, ta.selectionEnd, "end");
-        ta.dispatchEvent(new Event("input"));
+        insertAtCursor("    ");
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var start = ta.selectionStart, end = ta.selectionEnd;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        var before = ta.value.slice(0, start);
+        var lineStart = before.lastIndexOf("\n") + 1;
+        var line = before.slice(lineStart);
+        var indent = (line.match(/^\s*/) || [""])[0];
+        var extra = /:\s*(#.*)?$/.test(line) ? "    " : "";
+        var after = ta.value.slice(end);
+        if (extra && /^\s*[)\]}]/.test(after) && /[(\[{]\s*$/.test(line)) {
+          insertAtCursor("\n" + indent + extra + "\n" + indent, indent.length + 1);
+        } else {
+          insertAtCursor("\n" + indent + extra);
+        }
+        return;
+      }
+      if (start === end && CLOSERS[e.key] && ta.value.charAt(start) === e.key) {
+        e.preventDefault();
+        ta.setSelectionRange(start + 1, start + 1);
+        return;
+      }
+      if (PAIRS[e.key]) {
+        if ((e.key === '"' || e.key === "'") && /[A-Za-z0-9_]/.test(ta.value.charAt(start - 1))) return;
+        e.preventDefault();
+        if (start !== end) {
+          var selected = ta.value.slice(start, end);
+          ta.setRangeText(e.key + selected + PAIRS[e.key], start, end, "end");
+          ta.setSelectionRange(start + 1, start + 1 + selected.length);
+          ta.dispatchEvent(new Event("input"));
+        } else {
+          insertAtCursor(e.key + PAIRS[e.key], 1);
+        }
       }
     });
+    function applyEditorFont() {
+      var fs = (state.editorPrefs && state.editorPrefs.fontSize) || 16;
+      document.documentElement.style.setProperty("--code-font-size", fs + "px");
+      requestAnimationFrame(syncNums);
+    }
+    editor.querySelector("[data-font-dec]").addEventListener("click", function () {
+      state.editorPrefs = state.editorPrefs || { fontSize: 16 };
+      state.editorPrefs.fontSize = Math.max(14, (state.editorPrefs.fontSize || 16) - 1);
+      state.editorPrefsUpdatedAt = Date.now(); save(); applyEditorFont();
+      toast("Code ke akshar: " + state.editorPrefs.fontSize + "px");
+    });
+    editor.querySelector("[data-font-inc]").addEventListener("click", function () {
+      state.editorPrefs = state.editorPrefs || { fontSize: 16 };
+      state.editorPrefs.fontSize = Math.min(20, (state.editorPrefs.fontSize || 16) + 1);
+      state.editorPrefsUpdatedAt = Date.now(); save(); applyEditorFont();
+      toast("Code ke akshar: " + state.editorPrefs.fontSize + "px");
+    });
+    var fullBtn = editor.querySelector("[data-editor-full]");
+    fullBtn.addEventListener("click", function () {
+      var on = wrap.classList.toggle("editor-fullscreen");
+      document.body.classList.toggle("editor-full-open", on);
+      fullBtn.textContent = on ? "✕ Band karo" : "⛶";
+      fullBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      fullBtn.setAttribute("aria-label", on ? "Poori screen band karo" : "Editor poori screen karo");
+      requestAnimationFrame(syncNums);
+      ta.focus();
+    });
+    applyEditorFont();
 
     var actions = document.createElement("div");
     actions.className = "editor-actions run-actions";
@@ -425,12 +509,12 @@
   var currentView = "home";
   function showView(name) {
     currentView = name;
-    ["home", "lesson", "playground", "quiz", "cheat"].forEach(function (v) {
+    ["home", "lesson", "playground", "quiz", "cheat", "practice"].forEach(function (v) {
       $("view-" + v).classList.toggle("is-active", v === name);
     });
     document.querySelectorAll("[data-view]").forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-view") === name ||
-        (name === "lesson" && b.getAttribute("data-view") === "home"));
+        ((name === "lesson" || name === "practice") && b.getAttribute("data-view") === "home"));
     });
     window.scrollTo({ top: 0, behavior: "auto" });
   }
@@ -507,6 +591,7 @@
   $("resetBtn").addEventListener("click", function () {
     if (window.confirm("Pakka? Saari progress (lessons, XP, streak) mit jayegi aur zero se shuru hoga.")) {
       state = defaultState(); save(); renderHome();
+      if (window.PyForgeFeatures) window.PyForgeFeatures.refresh();
       if (window.PyForgeAuth && window.PyForgeAuth.currentUser()) {
         window.PyForgeAuth.syncNow("manual");
       }
@@ -637,7 +722,7 @@
           why.hidden = false;
           why.innerHTML = "<b>" + (correct ? "✅ Sahi jawab!" : "❌ Koi baat nahi, ab samajh lo:") +
             "</b> " + esc(q.why);
-          if (opts.onAnswer) opts.onAnswer(correct);
+          if (opts.onAnswer) opts.onAnswer(correct, q, oi);
         });
         optsEl.appendChild(b);
       });
@@ -660,7 +745,10 @@
     head.className = "lesson-head reveal";
     head.innerHTML = '<p class="eyebrow">LESSON ' + lesson.num + " / " + (LESSONS.length - 1) +
       " · ⭐ " + lesson.xp + " XP</p><h1>" + lesson.icon + " " + esc(lesson.title) + "</h1>" +
-      '<p class="sub">' + esc(lesson.sub) + "</p>";
+      '<p class="sub">' + esc(lesson.sub) + "</p>" +
+      '<div class="suno-row"><button type="button" class="btn ghost small" data-suno-lesson="' +
+      lesson.id + '">🔊 Suno — lesson padh ke sunao</button>' +
+      '<button type="button" class="btn ghost small" data-suno-stop hidden>⏹ Roko</button></div>';
     body.appendChild(head);
 
     var analogy = document.createElement("div");
@@ -759,7 +847,10 @@
     var quizCard = document.createElement("div");
     quizCard.className = "card reveal";
     quizCard.innerHTML = '<h2><span class="step-num">4</span>Chhota sa quiz</h2>';
-    quizCard.appendChild(quizBlock(lesson.quiz, { numbered: true }));
+    quizCard.appendChild(quizBlock(lesson.quiz, { numbered: true,
+      onAnswer: function (correct, q) {
+        if (window.PyForgeFeatures) window.PyForgeFeatures.recordQuizAnswer(correct, q, lesson.id);
+      } }));
     body.appendChild(quizCard);
 
     var encourage = document.createElement("div");
@@ -904,9 +995,12 @@
 
     var answered = false;
     card.appendChild(quizBlock([item.q], {
-      onAnswer: function (correct) {
+      onAnswer: function (correct, q) {
         if (answered) return;
         answered = true;
+        if (window.PyForgeFeatures) {
+          window.PyForgeFeatures.recordQuizAnswer(correct, q || item.q, item.lesson.id);
+        }
         if (correct) { quizState.score++; addXp(5, "quiz sahi jawab"); }
         touchStreak();
         var next = document.createElement("button");
@@ -939,6 +1033,7 @@
       '<button type="button" class="btn primary" id="quizAgainBtn">🔁 Phir khelo</button>' +
       '<button type="button" class="btn ghost" id="quizHomeBtn">📚 Lessons pe jao</button></div></div>';
     if (score >= 8) confetti();
+    if (window.PyForgeFeatures) window.PyForgeFeatures.checkBadges();
     $("quizAgainBtn").addEventListener("click", startQuiz);
     $("quizHomeBtn").addEventListener("click", function () { renderHome(); showView("home"); });
   }
@@ -1007,6 +1102,7 @@
         playgroundEditor.setCode(state.playground);
       }
       renderHome();
+      if (window.PyForgeFeatures) window.PyForgeFeatures.refresh();
       if (!quizState) renderQuizStart();
       var completeBtn = document.querySelector("[data-complete-lesson]");
       if (completeBtn) {
@@ -1029,6 +1125,29 @@
     return state.done.length + "/13 lessons · ⭐ " + state.xp + " XP · Level " +
       li.level + " · 🔥 " + streakCount() + " din streak";
   }
+
+  /* ---------------- features API ---------------- */
+  window.PyForgeApp = {
+    getState: function () { return state; },
+    save: save,
+    addXp: addXp,
+    toast: toast,
+    confetti: confetti,
+    createEditor: createEditor,
+    showView: showView,
+    renderHome: renderHome,
+    renderProgress: renderProgress,
+    lessons: LESSONS,
+    todayKey: todayKey,
+    istDateOffset: istDateOffset,
+    streakCount: streakCount,
+    levelInfo: levelInfo,
+    normalizeOut: normalizeOut,
+    esc: esc,
+    copyText: copyText,
+    touchStreak: touchStreak,
+    getPlaygroundEditor: function () { return playgroundEditor; }
+  };
 
   /* ---------------- init ---------------- */
   if (state.certName) $("certName").value = state.certName;

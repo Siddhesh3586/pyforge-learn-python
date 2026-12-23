@@ -10,6 +10,12 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://siddhesh3586.github.io/pyforge-learn-python/">
 <meta name="theme-color" content="#0e1420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PyForge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1420'/%3E%3Cpath d='M18 14h16a10 10 0 0 1 10 10v8H28v-6h8v-4H18z' fill='%233776AB'/%3E%3Cpath d='M46 50H30a10 10 0 0 1-10-10v-8h16v6h-8v4h18z' fill='%23FFD43B'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -67,7 +73,16 @@
       </div>
       <p class="progress-msg" id="progressMsg">Pehla kadam sabse bada hota hai. Lesson 0 sirf 2 minute ka hai. 🌱</p>
       <p class="sync-status" id="syncStatus" data-sync-state="guest" role="status" aria-live="polite">💾 Guest mode · Progress isi device mein save hai</p>
+      <div class="progress-actions">
+        <button class="btn blue small" id="shareProgressBtn" type="button">📸 Progress card share karo</button>
+        <button class="btn ghost small" id="installBtn" type="button" hidden>📲 App jaisa install karo</button>
+      </div>
     </div>
+
+    <div id="dailyChallengeCard"></div>
+    <div id="streakCard"></div>
+    <div id="badgesCard"></div>
+    <div id="practiceHub"></div>
 
     <div class="cert-card reveal" id="certCard" hidden>
       <div class="cert-inner">
@@ -76,7 +91,10 @@
         <p>Yeh certificate garv se diya jata hai</p>
         <input class="cert-name" id="certName" type="text" placeholder="Apna naam yahan likho" aria-label="Certificate pe naam" maxlength="40">
         <p>ko, jisne PyForge ke saare 13 lessons poore karke<br><b>Python ki neev</b> pakki kar li. Ab aage badho, coder! 🐍</p>
-        <button class="btn ghost" id="certCopyBtn" type="button">📋 Certificate text copy karo</button>
+        <div class="cert-actions">
+          <button class="btn primary" id="certDownloadBtn" type="button">⬇ Certificate PNG download karo</button>
+          <button class="btn ghost" id="certCopyBtn" type="button">📋 Certificate text copy karo</button>
+        </div>
       </div>
     </div>
 
@@ -107,6 +125,19 @@
       <div id="playgroundEditor"></div>
       <p class="autosave-note" id="autosaveNote">Code apne aap save ho jata hai is browser mein.</p>
     </div>
+    <div id="programLibrary"></div>
+  </section>
+
+  <!-- ============ PRACTICE HUB ============ -->
+  <section class="view" id="view-practice" aria-label="Practice">
+    <button class="btn ghost back-btn" id="practiceBackBtn" type="button">← Home</button>
+    <div class="hero small">
+      <p class="eyebrow">PRACTICE · YAAD PAKKA KARO</p>
+      <h1>Thoda-thoda roz,<br><span class="hl">yaad pakka.</span></h1>
+      <p class="sub">Flashcards se concepts dohrao, aur Galti Diary mein woh sawaal phir samjho jo quiz mein galat hue the.</p>
+    </div>
+    <div id="flashcardCard"></div>
+    <div id="mistakeCard"></div>
   </section>
 
   <!-- ============ QUIZ ============ -->
@@ -199,6 +230,7 @@
         </div>
       </div>
       <p class="sync-status profile-sync" id="profileSyncStatus" data-sync-state="saved" role="status" aria-live="polite">☁️ Save ho gaya · Account mein progress safe hai</p>
+      <div id="profileBadges"></div>
       <div class="profile-actions">
         <button class="btn blue" id="syncNowBtn" type="button">☁️ Abhi sync karo</button>
         <button class="btn ghost" id="logoutBtn" type="button">Logout karo</button>
@@ -214,5 +246,6 @@
 <script src="lessons.js"></script>
 <script src="auth.js"></script>
 <script src="script.js"></script>
+<script src="features.js"></script>
 </body>
 </html>

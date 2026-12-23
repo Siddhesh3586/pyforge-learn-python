@@ -38,6 +38,51 @@
     var n = Number(value);
     return Number.isFinite(n) && n > 0 ? n : 0;
   }
+  function cleanMistakes(value) {
+    var byId = {}, out = [];
+    if (!Array.isArray(value)) return out;
+    value.forEach(function (m) {
+      if (!m || typeof m !== "object" || typeof m.id !== "string" || !m.id) return;
+      if (typeof m.q !== "string" || !Array.isArray(m.options)) return;
+      var clean = {
+        id: m.id.slice(0, 120),
+        q: m.q.slice(0, 500),
+        options: m.options.filter(function (o) { return typeof o === "string"; })
+          .slice(0, 6).map(function (o) { return o.slice(0, 300); }),
+        answer: Math.max(0, Math.floor(cleanNumber(m.answer))),
+        why: typeof m.why === "string" ? m.why.slice(0, 600) : "",
+        lessonId: typeof m.lessonId === "string" ? m.lessonId.slice(0, 80) : "",
+        at: cleanNumber(m.at)
+      };
+      if (clean.options.length < 2 || clean.answer >= clean.options.length) return;
+      if (!byId[clean.id] || clean.at >= byId[clean.id].at) byId[clean.id] = clean;
+    });
+    Object.keys(byId).forEach(function (id) { out.push(byId[id]); });
+    return out.sort(function (a, b) { return b.at - a.at; }).slice(0, 100);
+  }
+  function cleanPrograms(value) {
+    var byId = {}, out = [];
+    if (!Array.isArray(value)) return out;
+    value.forEach(function (pr) {
+      if (!pr || typeof pr !== "object" || typeof pr.id !== "string" || !pr.id) return;
+      var clean = {
+        id: pr.id.slice(0, 80),
+        name: (typeof pr.name === "string" && pr.name.trim() ? pr.name.trim() : "Mera program").slice(0, 60),
+        code: typeof pr.code === "string" ? pr.code.slice(0, 20000) : "",
+        updatedAt: cleanNumber(pr.updatedAt),
+        deleted: pr.deleted === true
+      };
+      if (!byId[clean.id] || clean.updatedAt >= byId[clean.id].updatedAt) byId[clean.id] = clean;
+    });
+    Object.keys(byId).forEach(function (id) { out.push(byId[id]); });
+    /* Tombstones bhi rakho taaki delete dusre device pe bhi lage; kul cap 60. */
+    return out.sort(function (a, b) { return b.updatedAt - a.updatedAt; }).slice(0, 60);
+  }
+  function cleanEditorPrefs(value) {
+    var v = value && typeof value === "object" ? value : {};
+    var fs = Math.round(cleanNumber(v.fontSize)) || 16;
+    return { fontSize: Math.min(20, Math.max(14, fs)) };
+  }
   function normalizeProgress(input) {
     var s = input && typeof input === "object" ? input : {};
     return {
@@ -50,6 +95,14 @@
       playgroundUpdatedAt: cleanNumber(s.playgroundUpdatedAt),
       certName: typeof s.certName === "string" ? s.certName : "",
       celebrated: s.celebrated === true,
+      badges: cleanStringArray(s.badges),
+      dailyDone: cleanStringArray(s.dailyDone).sort(),
+      flashKnown: cleanStringArray(s.flashKnown),
+      mistakes: cleanMistakes(s.mistakes),
+      programs: cleanPrograms(s.programs),
+      editorPrefs: cleanEditorPrefs(s.editorPrefs),
+      editorPrefsUpdatedAt: cleanNumber(s.editorPrefsUpdatedAt),
+      installDismissed: s.installDismissed === true,
       updatedAt: cleanNumber(s.updatedAt)
     };
   }
@@ -78,6 +131,8 @@
       certName = local.certName || cloud.certName || "";
     }
 
+    var editorPrefs = local.editorPrefsUpdatedAt >= cloud.editorPrefsUpdatedAt ?
+      local.editorPrefs : cloud.editorPrefs;
     return {
       done: unionArrays(local.done, cloud.done),
       exerciseDone: unionArrays(local.exerciseDone, cloud.exerciseDone),
@@ -88,6 +143,14 @@
       playgroundUpdatedAt: playgroundUpdatedAt,
       certName: certName,
       celebrated: local.celebrated || cloud.celebrated,
+      badges: unionArrays(local.badges, cloud.badges),
+      dailyDone: unionArrays(local.dailyDone, cloud.dailyDone).sort(),
+      flashKnown: unionArrays(local.flashKnown, cloud.flashKnown),
+      mistakes: cleanMistakes([].concat(local.mistakes, cloud.mistakes)),
+      programs: cleanPrograms([].concat(local.programs, cloud.programs)),
+      editorPrefs: editorPrefs,
+      editorPrefsUpdatedAt: Math.max(local.editorPrefsUpdatedAt, cloud.editorPrefsUpdatedAt),
+      installDismissed: local.installDismissed || cloud.installDismissed,
       updatedAt: Math.max(local.updatedAt, cloud.updatedAt)
     };
   }
