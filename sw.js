@@ -4,17 +4,17 @@
    once so the engine can download; after that it can work offline). */
 "use strict";
 
-var CACHE_VERSION = "pyforge-v3";
+var CACHE_VERSION = "pyforge-v4";
 var SHELL_CACHE = CACHE_VERSION + "-shell";
 var RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 var APP_SHELL = [
   "./",
   "index.html",
-  "style.css?v=3",
-  "lessons.js?v=3",
-  "auth.js?v=3",
-  "script.js?v=3",
-  "features.js?v=3",
+  "style.css?v=4",
+  "lessons.js?v=4",
+  "auth.js?v=4",
+  "script.js?v=4",
+  "features.js?v=4",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png"
@@ -53,10 +53,10 @@ self.addEventListener("fetch", function (event) {
   var url;
   try { url = new URL(request.url); } catch (e) { return; }
 
-  /* Login/sync hamesha network se — cache mein kabhi nahi. */
+  /* Login/sync always from network — never from cache. */
   if (isSupabaseRequest(url)) return;
 
-  /* Pyodide engine: cache-first best-effort, phir network se bhar do. */
+  /* Pyodide engine: cache-first best-effort, then fill from network. */
   if (isPyodideRequest(url)) {
     event.respondWith(
       caches.open(RUNTIME_CACHE).then(function (cache) {
@@ -76,7 +76,7 @@ self.addEventListener("fetch", function (event) {
 
   if (url.origin !== self.location.origin) return;
 
-  /* Page navigation: network-first, offline pe cached shell. */
+  /* Page navigation: network-first, cached shell when offline. */
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(function (response) {
@@ -90,10 +90,10 @@ self.addEventListener("fetch", function (event) {
           if (cached) return cached;
           return new Response(
             "<!DOCTYPE html><html lang=\"hi\"><meta charset=\"utf-8\">" +
-            "<title>PyForge offline hai</title>" +
+            "<title>PyForge is offline</title>" +
             "<body style=\"font-family:system-ui;background:#0e1420;color:#f2f5fb;padding:32px\">" +
-            "<h1>📴 Net nahi hai bhai</h1><p>PyForge ek baar online khul jaye toh lessons " +
-            "offline bhi milenge. Net aate hi page refresh karo — progress safe hai.</p></body></html>",
+            "<h1>📴 No internet right now</h1><p>Open PyForge once while online and the lessons " +
+            "will work offline too. Refresh when the net is back — your progress is safe.</p></body></html>",
             { headers: { "Content-Type": "text/html; charset=utf-8" } }
           );
         });
@@ -102,8 +102,8 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Code assets (JS/CSS/manifest): network-first taaki naya version
-     kabhi purane cached code ke saath mix na ho; offline pe cache. */
+  /* Code assets (JS/CSS/manifest): network-first so a new version
+     never mixes with old cached code; cache fallback when offline. */
   if (/\.(js|css|webmanifest)$/.test(url.pathname)) {
     event.respondWith(
       fetch(request).then(function (response) {
@@ -119,7 +119,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Icons jaise static assets: cache-first, background refresh. */
+  /* Static assets like icons: cache-first, background refresh. */
   event.respondWith(
     caches.match(request).then(function (cached) {
       var network = fetch(request).then(function (response) {

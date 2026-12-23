@@ -1,129 +1,129 @@
-/* PyForge improvement bundle: daily challenge, badges, flashcards, galti diary,
-   program library, PWA, suno, streak calendar, share/certificate cards. */
+/* PyForge improvement bundle: daily challenge, badges, flashcards, mistake diary,
+   program library, PWA, read aloud, streak calendar, share/certificate cards. */
 (function (global) {
   "use strict";
 
   var CHALLENGES = [
-    { id: "dc-hello", title: "Namaste bolo", task: "Screen pe bilkul aise print karo: Namaste PyForge!",
-      starter: 'print("___")', hint: "print ke andar quotes mein wahi line likho jo maangi hai.",
-      solution: 'print("Namaste PyForge!")', expected: "Namaste PyForge!" },
-    { id: "dc-jod", title: "Jod wala hisaab", task: "17 + 25 ka jawab print karo.",
-      starter: "print(17 ___ 25)", hint: "Jod ka nishan + hai, quotes mat lagana.",
+    { id: "dc-hello", title: "Say hello", task: "Print exactly this on the screen: Hello PyForge!",
+      starter: 'print("___")', hint: "Write the same line inside the quotes in print.",
+      solution: 'print("Hello PyForge!")', expected: "Hello PyForge!" },
+    { id: "dc-jod", title: "Adding numbers", task: "Print the answer to 17 + 25.",
+      starter: "print(17 ___ 25)", hint: "The plus sign is +. Do not use quotes.",
       solution: "print(17 + 25)", expected: "42" },
-    { id: "dc-dabba", title: "Naam wala dabba", task: "dabba naam ka variable banao jisme \"coder\" rakho, phir use print karo.",
-      starter: 'dabba = "___"\nprint(dabba)', hint: "Quotes ke andar coder likho.",
-      solution: 'dabba = "coder"\nprint(dabba)', expected: "coder" },
-    { id: "dc-guna", title: "Guna table ka ek step", task: "9 x 6 ka jawab print karo (guna ka nishan star hai).",
-      starter: "print(9 ___ 6)", hint: "Python mein guna = * (star).",
+    { id: "dc-dabba", title: "A box with a name", task: "Make a variable called box and put \"coder\" in it. Then print it.",
+      starter: 'box = "___"\nprint(box)', hint: "Write coder inside the quotes.",
+      solution: 'box = "coder"\nprint(box)', expected: "coder" },
+    { id: "dc-guna", title: "One step of the times table", task: "Print the answer to 9 x 6 (the multiply sign is a star).",
+      starter: "print(9 ___ 6)", hint: "In Python, multiply is * (a star).",
       solution: "print(9 * 6)", expected: "54" },
-    { id: "dc-lambai", title: "Shabd ki lambai", task: "\"python\" shabd mein kitne akshar hain, print karo.",
-      starter: 'shabd = "python"\nprint(___(shabd))', hint: "Lambai naapne wala dost hai len().",
-      solution: 'shabd = "python"\nprint(len(shabd))', expected: "6" },
-    { id: "dc-bade", title: "Bade akshar", task: "\"namaste\" ko bade aksharon mein print karo.",
-      starter: 'shabd = "namaste"\nprint(shabd.___())', hint: "Dot ke baad upper() lagta hai.",
-      solution: 'shabd = "namaste"\nprint(shabd.upper())', expected: "NAMASTE" },
-    { id: "dc-list", title: "List ka pehla dost", task: "List ka pehla item print karo. Yaad rakho, ginti 0 se shuru!",
-      starter: 'dost = ["Asha", "Ravi", "Meera"]\nprint(dost[___])', hint: "Pehla item number 0 pe hota hai.",
-      solution: 'dost = ["Asha", "Ravi", "Meera"]\nprint(dost[0])', expected: "Asha" },
-    { id: "dc-append", title: "List mein jodo", task: "List mein \"chai\" jodo, phir poori list print karo.",
-      starter: 'samaan = ["doodh"]\nsamaan.___("chai")\nprint(samaan)', hint: "Jodne wala dost hai append().",
-      solution: 'samaan = ["doodh"]\nsamaan.append("chai")\nprint(samaan)', expected: "['doodh', 'chai']" },
-    { id: "dc-if", title: "Agar-magar faisla", task: "umar 20 hai. Agar umar 18 ya zyada hai toh \"Vote do\" print karo.",
-      starter: 'umar = 20\nif umar ___ 18:\n    print("Vote do")', hint: "\"Ya zyada\" ka nishan >= hai.",
-      solution: 'umar = 20\nif umar >= 18:\n    print("Vote do")', expected: "Vote do" },
-    { id: "dc-loop", title: "Teen chakkar", task: "Loop se 1, 2, 3 alag-alag line mein print karo.",
-      starter: "for i in range(1, ___):\n    print(i)", hint: "range(1, 4) matlab 1, 2, 3 — aakhri number nahi aata.",
+    { id: "dc-lambai", title: "Length of a word", task: "How many letters are in the word \"python\"? Print it.",
+      starter: 'word = "python"\nprint(___(word))', hint: "len() measures length for you.",
+      solution: 'word = "python"\nprint(len(word))', expected: "6" },
+    { id: "dc-bade", title: "Big letters", task: "Print \"hello\" in big letters.",
+      starter: 'word = "hello"\nprint(word.___())', hint: "Put upper() after the dot.",
+      solution: 'word = "hello"\nprint(word.upper())', expected: "HELLO" },
+    { id: "dc-list", title: "First friend in the list", task: "Print the first item in the list. Remember, counting starts at 0!",
+      starter: 'friends = ["Asha", "Ravi", "Meera"]\nprint(friends[___])', hint: "The first item is number 0.",
+      solution: 'friends = ["Asha", "Ravi", "Meera"]\nprint(friends[0])', expected: "Asha" },
+    { id: "dc-append", title: "Add to the list", task: "Add \"tea\" to the list. Then print the whole list.",
+      starter: 'items = ["milk"]\nitems.___("tea")\nprint(items)', hint: "append() adds it for you.",
+      solution: 'items = ["milk"]\nitems.append("tea")\nprint(items)', expected: "['milk', 'tea']" },
+    { id: "dc-if", title: "Making a choice", task: "age is 20. If age is 18 or more, print \"You can vote\".",
+      starter: 'age = 20\nif age ___ 18:\n    print("You can vote")', hint: "The sign for \"or more\" is >=.",
+      solution: 'age = 20\nif age >= 18:\n    print("You can vote")', expected: "You can vote" },
+    { id: "dc-loop", title: "Three rounds", task: "Use a loop to print 1, 2, 3 on different lines.",
+      starter: "for i in range(1, ___):\n    print(i)", hint: "range(1, 4) means 1, 2, 3 — the last number does not come.",
       solution: "for i in range(1, 4):\n    print(i)", expected: "1\n2\n3" },
-    { id: "dc-star", title: "Taaron ki line", task: "Ek line mein 5 taare print karo: *****",
-      starter: 'print("*" ___ 5)', hint: "Word ko number se guna karne se woh dohra jata hai.",
+    { id: "dc-star", title: "A line of stars", task: "Print 5 stars in one line: *****",
+      starter: 'print("*" ___ 5)', hint: "Multiplying a word by a number repeats it.",
       solution: 'print("*" * 5)', expected: "*****" },
-    { id: "dc-bacha", title: "Bacha hua hissa", task: "17 ko 5 se bhaag do, bacha hua hissa (remainder) print karo.",
-      starter: "print(17 ___ 5)", hint: "Bacha hua hissa % deta hai.",
+    { id: "dc-bacha", title: "The part left over", task: "Divide 17 by 5. Print the part left over (the remainder).",
+      starter: "print(17 ___ 5)", hint: "% gives you the part left over.",
       solution: "print(17 % 5)", expected: "2" },
-    { id: "dc-dict", title: "Diary se nikalo", task: "Dictionary se naam nikaal ke print karo.",
-      starter: 'banda = {"naam": "Ravi", "umar": 21}\nprint(banda["___"])', hint: "Chaabi (key) ka naam hai naam.",
-      solution: 'banda = {"naam": "Ravi", "umar": 21}\nprint(banda["naam"])', expected: "Ravi" },
-    { id: "dc-func", title: "Apni machine", task: "dugna naam ki machine banao jo number ka dugna return kare. dugna(8) print karo.",
-      starter: "def dugna(n):\n    return n ___ 2\n\nprint(dugna(8))", hint: "Dugna matlab 2 se guna.",
-      solution: "def dugna(n):\n    return n * 2\n\nprint(dugna(8))", expected: "16" },
-    { id: "dc-fstring", title: "Sundar line", task: "f-string se print karo: Mera score 95 hai",
-      starter: 'score = 95\nprint(f"Mera score {___} hai")', hint: "Ghughraale brackets {} ke andar dabbe ka naam aata hai.",
-      solution: 'score = 95\nprint(f"Mera score {score} hai")', expected: "Mera score 95 hai" },
-    { id: "dc-sumlist", title: "List ka jod", task: "Numbers ki list ka kul jod print karo.",
-      starter: "numbers = [10, 20, 30]\nprint(___(numbers))", hint: "Jod wala dost hai sum().",
+    { id: "dc-dict", title: "Take it from the diary", task: "Take the name out of the dictionary and print it.",
+      starter: 'person = {"name": "Ravi", "age": 21}\nprint(person["___"])', hint: "The key is called name.",
+      solution: 'person = {"name": "Ravi", "age": 21}\nprint(person["name"])', expected: "Ravi" },
+    { id: "dc-func", title: "Your own machine", task: "Make a machine called double. It returns double of a number. Print double(8).",
+      starter: "def double(n):\n    return n ___ 2\n\nprint(double(8))", hint: "Double means multiply by 2.",
+      solution: "def double(n):\n    return n * 2\n\nprint(double(8))", expected: "16" },
+    { id: "dc-fstring", title: "A pretty line", task: "Use an f-string to print: My score is 95",
+      starter: 'score = 95\nprint(f"My score is {___}")', hint: "The name of the box goes inside the curly brackets {}.",
+      solution: 'score = 95\nprint(f"My score is {score}")', expected: "My score is 95" },
+    { id: "dc-sumlist", title: "Adding a list", task: "Print the total of the numbers in the list.",
+      starter: "numbers = [10, 20, 30]\nprint(___(numbers))", hint: "sum() adds them up for you.",
       solution: "numbers = [10, 20, 30]\nprint(sum(numbers))", expected: "60" },
-    { id: "dc-even", title: "Jod ya visham?", task: "number 14 hai. Agar woh 2 se poora kat jaye (bacha 0) toh \"Jod number\" print karo.",
-      starter: 'number = 14\nif number % 2 == ___:\n    print("Jod number")', hint: "Poora katne pe bacha hua hissa 0 hota hai.",
-      solution: 'number = 14\nif number % 2 == 0:\n    print("Jod number")', expected: "Jod number" },
-    { id: "dc-reverse", title: "Ulta shabd", task: "\"abc\" ko ulta karke print karo.",
-      starter: 'shabd = "abc"\nprint(shabd[___])', hint: "Ulta karne ka jaadu hai [::-1].",
-      solution: 'shabd = "abc"\nprint(shabd[::-1])', expected: "cba" },
-    { id: "dc-while", title: "Ginti ginno", task: "while loop se 3, 2, 1 print karo.",
-      starter: "ginti = 3\nwhile ginti >= 1:\n    print(ginti)\n    ginti = ginti ___ 1", hint: "Har chakkar mein ginti ek kam karo, warna loop rukega nahi.",
-      solution: "ginti = 3\nwhile ginti >= 1:\n    print(ginti)\n    ginti = ginti - 1", expected: "3\n2\n1" },
-    { id: "dc-max", title: "Sabse bada", task: "List mein sabse bada number print karo.",
-      starter: "numbers = [7, 42, 15]\nprint(___(numbers))", hint: "Sabse bada dhundhne wala dost hai max().",
+    { id: "dc-even", title: "Even or odd?", task: "number is 14. If it divides exactly by 2 (0 left over), print \"Even number\".",
+      starter: 'number = 14\nif number % 2 == ___:\n    print("Even number")', hint: "When it divides exactly, the part left over is 0.",
+      solution: 'number = 14\nif number % 2 == 0:\n    print("Even number")', expected: "Even number" },
+    { id: "dc-reverse", title: "A word backwards", task: "Print \"abc\" backwards.",
+      starter: 'word = "abc"\nprint(word[___])', hint: "The magic trick to flip it is [::-1].",
+      solution: 'word = "abc"\nprint(word[::-1])', expected: "cba" },
+    { id: "dc-while", title: "Count down", task: "Use a while loop to print 3, 2, 1.",
+      starter: "count = 3\nwhile count >= 1:\n    print(count)\n    count = count ___ 1", hint: "Make count one smaller each round, or the loop will not stop.",
+      solution: "count = 3\nwhile count >= 1:\n    print(count)\n    count = count - 1", expected: "3\n2\n1" },
+    { id: "dc-max", title: "The biggest one", task: "Print the biggest number in the list.",
+      starter: "numbers = [7, 42, 15]\nprint(___(numbers))", hint: "max() finds the biggest one for you.",
       solution: "numbers = [7, 42, 15]\nprint(max(numbers))", expected: "42" },
-    { id: "dc-try", title: "Galti pakdo", task: "try/except se 10/0 wali galti pakdo aur \"Galti pakdi\" print karo.",
-      starter: "try:\n    print(10 / 0)\nexcept:\n    print(\"___\")", hint: "except ke andar wahi line likho jo maangi hai.",
-      solution: 'try:\n    print(10 / 0)\nexcept:\n    print("Galti pakdi")', expected: "Galti pakdi" }
+    { id: "dc-try", title: "Catch the mistake", task: "Use try/except to catch the 10/0 mistake and print \"Mistake caught\".",
+      starter: "try:\n    print(10 / 0)\nexcept:\n    print(\"___\")", hint: "Write the same line inside except.",
+      solution: 'try:\n    print(10 / 0)\nexcept:\n    print("Mistake caught")', expected: "Mistake caught" }
   ];
 
   var FLASHCARDS = [
-    { id: "fc-print", front: "print() kya karta hai?", back: "Screen pe dikhata hai — computer ka munh hai.", code: 'print("Hello")' },
-    { id: "fc-quotes", front: "Quotes \" \" kyun lagate hain?", back: "Words ko band karne ke liye. Bina quotes computer use dabbe ka naam samjhega.", code: 'print("5 + 3")  # 5 + 3 dikhega' },
-    { id: "fc-var", front: "Variable kya hai?", back: "Naam wala dabba — andar cheez rakho, naam bolke nikalo.", code: 'umar = 21\nprint(umar)' },
-    { id: "fc-equal", front: "x = 5 mein = ka matlab?", back: "Dabbe mein cheez daalna. Yeh hisaab wala barabar nahi hai.", code: "x = 5" },
-    { id: "fc-types", front: "Word aur number mein farak?", back: "Word quotes mein (\"42\"), number bina quotes (42). Number pe hisaab hota hai.", code: 'print(42 + 8)   # 50\nprint("42")     # word' },
-    { id: "fc-ops", front: "Guna aur bhaag ke nishan?", back: "Guna = * (star), bhaag = / (slash).", code: "print(6 * 7)\nprint(10 / 4)" },
-    { id: "fc-floor", front: "// kya deta hai?", back: "Poora-poora bhaag, bina dashamlav. 7 // 2 = 3.", code: "print(7 // 2)  # 3" },
-    { id: "fc-mod", front: "% kya deta hai?", back: "Bacha hua hissa. 7 % 2 = 1. Jod number check karne mein kaam aata hai.", code: "print(7 % 2)  # 1" },
-    { id: "fc-power", front: "** ka matlab?", back: "Power. 2 ** 3 = 2 x 2 x 2 = 8.", code: "print(2 ** 3)  # 8" },
-    { id: "fc-input", front: "input() se kya aata hai?", back: "Hamesha words (text). Number chahiye toh int() lagao.", code: 'umar = int(input("Umar? "))' },
-    { id: "fc-fstring", front: "f-string kaise banti hai?", back: "Quotes se pehle f, dabba {} ke andar.", code: 'naam = "Ravi"\nprint(f"Namaste {naam}")' },
-    { id: "fc-len", front: "len() kya naapta hai?", back: "Lambai — shabd ke akshar ya list ki cheezein.", code: 'print(len("python"))  # 6' },
-    { id: "fc-upper", front: "upper() aur lower()?", back: "upper = bade akshar, lower = chhote akshar.", code: 'print("hi".upper())  # HI' },
-    { id: "fc-index", front: "List ki ginti kahan se shuru?", back: "0 se! Pehli cheez number 0, dusri 1.", code: 'dost = ["Asha", "Ravi"]\nprint(dost[0])  # Asha' },
-    { id: "fc-append", front: "List mein cheez kaise jodein?", back: "append() se — aakhir mein jud jati hai.", code: 'samaan = ["doodh"]\nsamaan.append("chai")' },
-    { id: "fc-dict", front: "Dictionary kya hai?", back: "Naam-pata diary — chaabi (key) se cheez (value) nikalo.", code: 'banda = {"naam": "Ravi"}\nprint(banda["naam"])' },
-    { id: "fc-if", front: "if ke baad kya zaroor hai?", back: "Colon (:) aur agli line 4 space andar.", code: "if umar >= 18:\n    print(\"Vote do\")" },
-    { id: "fc-compare", front: "Barabar check karne ka nishan?", back: "Do barabar == . Ek = dabbe mein daalna hai.", code: "if score == 100:\n    print(\"Perfect\")" },
-    { id: "fc-range", front: "range(5) kya deta hai?", back: "0, 1, 2, 3, 4 — aakhri number nahi aata.", code: "for i in range(5):\n    print(i)" },
-    { id: "fc-for", front: "for loop kab use karein?", back: "Jab gin ke ya list ki har cheez pe ghumna ho.", code: 'for dost in ["Asha", "Ravi"]:\n    print(dost)' },
-    { id: "fc-while", front: "while loop kab rukta hai?", back: "Jab shart jhooth ho jaye. Shart badalna ya break lagana zaroor.", code: "ginti = 1\nwhile ginti <= 3:\n    print(ginti)\n    ginti += 1" },
-    { id: "fc-break", front: "break kya karta hai?", back: "Loop ko beech mein rok ke bahar nikaal deta hai.", code: "while True:\n    break  # turant ruk gaya" },
-    { id: "fc-def", front: "Function kaise banayein?", back: "def naam(): se banao, naam() se chalao.", code: "def namaste():\n    print(\"Namaste!\")\n\nnamaste()" },
-    { id: "fc-return", front: "return kya karta hai?", back: "Machine ka jawab wapas deta hai, jise dabbe mein rakh sakte ho.", code: "def jodo(a, b):\n    return a + b" },
-    { id: "fc-class", front: "Class aur object mein farak?", back: "Class naksha hai, object usse bani asal cheez.", code: 'class Kutta:\n    pass\n\nmoti = Kutta()' },
-    { id: "fc-self", front: "self kya hai?", back: "Object khud ko kehta hai \"main\". self.naam matlab is object ka naam.", code: "def __init__(self, naam):\n    self.naam = naam" },
-    { id: "fc-try", front: "try/except kyun?", back: "Safety net — galti ho toh program gire nahi, sambhal jaye.", code: "try:\n    print(10 / 0)\nexcept:\n    print(\"Galti pakdi\")" },
-    { id: "fc-error", front: "Error aaye toh pehle kya padho?", back: "Aakhri line — galti ka naam wahi batata hai. Ghabrana nahi, sabse hoti hai.", code: "# NameError = naam nahi mila\n# SyntaxError = likhne mein gadbad" }
+    { id: "fc-print", front: "What does print() do?", back: "It shows things on the screen — it is the mouth of the computer.", code: 'print("Hello")' },
+    { id: "fc-quotes", front: "Why do we use quotes \" \"?", back: "To wrap words. Without quotes, the computer thinks it is the name of a box.", code: 'print("5 + 3")  # shows 5 + 3' },
+    { id: "fc-var", front: "What is a variable?", back: "A box with a name — put something in, say the name to take it out.", code: 'age = 21\nprint(age)' },
+    { id: "fc-equal", front: "In x = 5, what does = mean?", back: "It puts something in the box. It is not the equals sign from maths.", code: "x = 5" },
+    { id: "fc-types", front: "What is the difference between a word and a number?", back: "A word goes in quotes (\"42\"). A number has no quotes (42). You can do maths with a number.", code: 'print(42 + 8)   # 50\nprint("42")     # a word' },
+    { id: "fc-ops", front: "What are the signs for multiply and divide?", back: "Multiply = * (a star). Divide = / (a slash).", code: "print(6 * 7)\nprint(10 / 4)" },
+    { id: "fc-floor", front: "What does // give you?", back: "Whole-number division, with no decimal part. 7 // 2 = 3.", code: "print(7 // 2)  # 3" },
+    { id: "fc-mod", front: "What does % give you?", back: "The part left over. 7 % 2 = 1. It helps you check for even numbers.", code: "print(7 % 2)  # 1" },
+    { id: "fc-power", front: "What does ** mean?", back: "Power. 2 ** 3 = 2 x 2 x 2 = 8.", code: "print(2 ** 3)  # 8" },
+    { id: "fc-input", front: "What does input() give you?", back: "Always words (text). If you want a number, use int().", code: 'age = int(input("Your age? "))' },
+    { id: "fc-fstring", front: "How do you make an f-string?", back: "Put f before the quotes. Put the box inside {}.", code: 'name = "Ravi"\nprint(f"Hello {name}")' },
+    { id: "fc-len", front: "What does len() measure?", back: "Length — the letters in a word, or the items in a list.", code: 'print(len("python"))  # 6' },
+    { id: "fc-upper", front: "What do upper() and lower() do?", back: "upper = big letters. lower = small letters.", code: 'print("hi".upper())  # HI' },
+    { id: "fc-index", front: "Where does counting in a list start?", back: "At 0! The first item is number 0. The second is 1.", code: 'friends = ["Asha", "Ravi"]\nprint(friends[0])  # Asha' },
+    { id: "fc-append", front: "How do you add something to a list?", back: "Use append() — it joins at the end.", code: 'items = ["milk"]\nitems.append("tea")' },
+    { id: "fc-dict", front: "What is a dictionary?", back: "A name-and-detail diary — use a key to take out a value.", code: 'person = {"name": "Ravi"}\nprint(person["name"])' },
+    { id: "fc-if", front: "What must come after if?", back: "A colon (:), and the next line pushed in by 4 spaces.", code: "if age >= 18:\n    print(\"You can vote\")" },
+    { id: "fc-compare", front: "What is the sign to check if two things are equal?", back: "Two equals signs: == . One = puts something in a box.", code: "if score == 100:\n    print(\"Perfect\")" },
+    { id: "fc-range", front: "What does range(5) give you?", back: "0, 1, 2, 3, 4 — the last number does not come.", code: "for i in range(5):\n    print(i)" },
+    { id: "fc-for", front: "When do you use a for loop?", back: "When you count, or go through every item in a list.", code: 'for friend in ["Asha", "Ravi"]:\n    print(friend)' },
+    { id: "fc-while", front: "When does a while loop stop?", back: "When the condition becomes false. Change the condition, or use break.", code: "count = 1\nwhile count <= 3:\n    print(count)\n    count += 1" },
+    { id: "fc-break", front: "What does break do?", back: "It stops the loop in the middle and takes you out.", code: "while True:\n    break  # stops right away" },
+    { id: "fc-def", front: "How do you make a function?", back: "Make it with def name():. Run it with name().", code: "def say_hello():\n    print(\"Hello!\")\n\nsay_hello()" },
+    { id: "fc-return", front: "What does return do?", back: "It gives back the answer from the machine. You can keep it in a box.", code: "def add(a, b):\n    return a + b" },
+    { id: "fc-class", front: "What is the difference between a class and an object?", back: "A class is the plan. An object is the real thing made from the plan.", code: 'class Dog:\n    pass\n\nbuddy = Dog()' },
+    { id: "fc-self", front: "What is self?", back: "The object calls itself \"me\". self.name means the name of this object.", code: "def __init__(self, name):\n    self.name = name" },
+    { id: "fc-try", front: "Why use try/except?", back: "It is a safety net — if a mistake happens, the program does not fall. It stays safe.", code: "try:\n    print(10 / 0)\nexcept:\n    print(\"Mistake caught\")" },
+    { id: "fc-error", front: "When an error comes, what do you read first?", back: "The last line — it tells you the name of the mistake. Do not worry, it happens to everyone.", code: "# NameError = the name was not found\n# SyntaxError = a mistake in how it is written" }
   ];
 
   var BADGES = [
-    { id: "pehla-kadam", icon: "🌱", name: "Pehla Kadam", desc: "Pehla lesson poora kiya",
+    { id: "pehla-kadam", icon: "🌱", name: "First Step", desc: "Finished your first lesson",
       test: function (s) { return s.done.length >= 1; } },
-    { id: "paanch-lesson", icon: "🖐️", name: "Paanch Lesson", desc: "5 lessons poore kiye",
+    { id: "paanch-lesson", icon: "🖐️", name: "Five Lessons", desc: "Finished 5 lessons",
       test: function (s) { return s.done.length >= 5; } },
-    { id: "saare-lesson", icon: "🏆", name: "Python ki Neev", desc: "Saare 13 lessons poore kiye",
+    { id: "saare-lesson", icon: "🏆", name: "Python Foundations", desc: "Finished all 13 lessons",
       test: function (s, c) { return s.done.length >= c.lessonsTotal; } },
-    { id: "xp-100", icon: "⭐", name: "100 XP Club", desc: "100 XP kama liye",
+    { id: "xp-100", icon: "⭐", name: "100 XP Club", desc: "Earned 100 XP",
       test: function (s) { return s.xp >= 100; } },
-    { id: "xp-500", icon: "🌟", name: "500 XP Star", desc: "500 XP kama liye",
+    { id: "xp-500", icon: "🌟", name: "500 XP Star", desc: "Earned 500 XP",
       test: function (s) { return s.xp >= 500; } },
-    { id: "streak-3", icon: "🔥", name: "3 Din Streak", desc: "3 din lagataar seekha",
+    { id: "streak-3", icon: "🔥", name: "3-Day Streak", desc: "Learned 3 days in a row",
       test: function (s, c) { return c.streak >= 3; } },
-    { id: "streak-7", icon: "🚀", name: "7 Din Streak", desc: "7 din lagataar seekha",
+    { id: "streak-7", icon: "🚀", name: "7-Day Streak", desc: "Learned 7 days in a row",
       test: function (s, c) { return c.streak >= 7; } },
-    { id: "quiz-master", icon: "🧠", name: "Quiz Master", desc: "Quiz mein 8 ya zyada score",
+    { id: "quiz-master", icon: "🧠", name: "Quiz Master", desc: "Scored 8 or more in the quiz",
       test: function (s) { return s.quizBest >= 8; } },
-    { id: "daily-first", icon: "📅", name: "Daily Hero", desc: "Pehla daily challenge poora kiya",
+    { id: "daily-first", icon: "📅", name: "Daily Hero", desc: "Finished your first daily challenge",
       test: function (s) { return s.dailyDone.length >= 1; } },
-    { id: "program-saved", icon: "💾", name: "Program Maker", desc: "Playground mein apna program save kiya",
+    { id: "program-saved", icon: "💾", name: "Program Maker", desc: "Saved your own program in the Playground",
       test: function (s) { return s.programs.some(function (p) { return !p.deleted; }); } },
-    { id: "flash-master", icon: "🃏", name: "Yaad Pakka", desc: "20 flashcards yaad kar liye",
+    { id: "flash-master", icon: "🃏", name: "Memory Master", desc: "Remembered 20 flashcards",
       test: function (s) { return s.flashKnown.length >= 20; } },
-    { id: "exercise-hero", icon: "💪", name: "Exercise Hero", desc: "10 exercises sahi kiye",
+    { id: "exercise-hero", icon: "💪", name: "Exercise Hero", desc: "Got 10 exercises right",
       test: function (s) { return s.exerciseDone.length >= 10; } }
   ];
 
@@ -174,7 +174,7 @@
       save();
       fresh.forEach(function (b, i) {
         setTimeout(function () {
-          app.toast(b.icon + " Naya badge mila: " + b.name + "!");
+          app.toast(b.icon + " New badge earned: " + b.name + "!");
         }, i * 900);
       });
       app.confetti();
@@ -188,15 +188,15 @@
       var got = s.badges.indexOf(b.id) !== -1;
       return '<div class="badge-item' + (got ? " is-got" : "") + '" title="' + esc(b.desc) + '">' +
         '<span class="badge-icon" aria-hidden="true">' + (got ? b.icon : "🔒") + "</span>" +
-        "<b>" + esc(b.name) + "</b><span>" + esc(got ? b.desc : "Abhi band hai") + "</span></div>";
+        "<b>" + esc(b.name) + "</b><span>" + esc(got ? b.desc : "Locked for now") + "</span></div>";
     }).join("") + "</div>";
   }
   function renderBadges() {
     var card = $("badgesCard");
     if (card) {
       var got = state().badges.length;
-      card.innerHTML = '<div class="card feature-card"><h2>🏅 Tumhare badges ' +
-        '<small class="feature-sub">' + got + "/" + BADGES.length + " mile</small></h2>" +
+      card.innerHTML = '<div class="card feature-card"><h2>🏅 Your badges ' +
+        '<small class="feature-sub">' + got + "/" + BADGES.length + " earned</small></h2>" +
         badgesHtml(false) + "</div>";
     }
     var profile = $("profileBadges");
@@ -216,31 +216,31 @@
     if (!el) return;
     var done = state().dailyDone.indexOf(app.todayKey()) !== -1;
     el.innerHTML = done
-      ? "✅ <b>Aaj ka challenge ho gaya!</b> Kal naya challenge aayega. Streak banaye rakho 🔥"
-      : "⭐ Poora karne pe <b>+15 XP</b> milega. Ek din mein ek hi baar.";
+      ? "✅ <b>Today's challenge is done!</b> A new challenge will come tomorrow. Keep your streak going 🔥"
+      : "⭐ Finish it to earn <b>+15 XP</b>. Only once a day.";
     el.className = "daily-status" + (done ? " is-done" : "");
     var btn = $("dailyCheckBtn");
-    if (btn) btn.textContent = done ? "✔ Phir se check karo (practice)" : "✔ Check karo — sahi hai kya?";
+    if (btn) btn.textContent = done ? "✔ Check again (practice)" : "✔ Check — is it right?";
   }
   function buildDaily() {
     var host = $("dailyChallengeCard");
     if (!host) return;
     var ch = todaysChallenge();
     host.innerHTML = '<div class="card feature-card daily-card">' +
-      '<p class="eyebrow">📅 AAJ KA CHALLENGE · ROZ NAYA</p>' +
+      '<p class="eyebrow">📅 TODAY\'S CHALLENGE · NEW EVERY DAY</p>' +
       "<h2>" + esc(ch.title) + "</h2>" +
       '<p class="feature-task"><b>' + esc(ch.task) + "</b></p>" +
       '<p id="dailyStatus" role="status"></p><div id="dailyEditorHost"></div>' +
       '<div class="editor-actions">' +
-      '<button type="button" class="btn blue" id="dailyCheckBtn">✔ Check karo — sahi hai kya?</button>' +
-      '<button type="button" class="btn ghost small" id="dailyHintBtn">💡 Hint do</button>' +
-      '<button type="button" class="btn ghost small" id="dailySolBtn">👀 Jawab dikhao</button></div>' +
+      '<button type="button" class="btn blue" id="dailyCheckBtn">✔ Check — is it right?</button>' +
+      '<button type="button" class="btn ghost small" id="dailyHintBtn">💡 Give me a hint</button>' +
+      '<button type="button" class="btn ghost small" id="dailySolBtn">👀 Show the answer</button></div>' +
       '<div class="check-result" id="dailyResult" hidden></div>' +
       '<div class="hint-box" id="dailyHint" hidden></div>' +
-      '<div class="solution-box" id="dailySolution" hidden><b>Jawab yeh hai</b> — samajh ke apne haath se likho.' +
+      '<div class="solution-box" id="dailySolution" hidden><b>Here is the answer</b> — understand it, then write it yourself.' +
       "<pre>" + esc(ch.solution) + "</pre></div></div>";
-    dailyEditor = app.createEditor({ code: ch.starter, title: "aaj_ka_challenge.py",
-      runLabel: "▶ Chala ke dekho", ariaLabel: "Daily challenge ka code", blankGuard: true });
+    dailyEditor = app.createEditor({ code: ch.starter, title: "daily_challenge.py",
+      runLabel: "▶ Run and see", ariaLabel: "Daily challenge code", blankGuard: true });
     $("dailyEditorHost").appendChild(dailyEditor.el);
     $("dailyHintBtn").addEventListener("click", function () {
       var box = $("dailyHint");
@@ -251,14 +251,14 @@
     $("dailySolBtn").addEventListener("click", function () {
       var box = $("dailySolution");
       box.hidden = !box.hidden;
-      this.textContent = box.hidden ? "👀 Jawab dikhao" : "🙈 Jawab chhupao";
+      this.textContent = box.hidden ? "👀 Show the answer" : "🙈 Hide the answer";
     });
     $("dailyCheckBtn").addEventListener("click", function () {
       var btn = this, result = $("dailyResult");
       if (dailyEditor.guardBlank()) {
         result.hidden = false;
         result.className = "check-result fail";
-        result.textContent = "Pehle ___ wali jagah sahi shabd bharo, phir check karo. 💡";
+        result.textContent = "First fill in the ___ blank with the right word. Then check. 💡";
         return;
       }
       btn.disabled = true;
@@ -273,23 +273,23 @@
             state().dailyDone.push(today);
             state().dailyDone.sort();
             save();
-            result.innerHTML = "🎉 <b>Daily challenge poora!</b> Jawab ekdam sahi: <b>" +
+            result.innerHTML = "🎉 <b>Daily challenge complete!</b> Your answer is exactly right: <b>" +
               esc(ch.expected.replace(/\n/g, ", ")) + "</b>";
-            app.addXp(15, "daily challenge poora!");
+            app.addXp(15, "daily challenge complete!");
             app.confetti();
           } else {
-            result.innerHTML = "🎉 Phir se sahi! Aaj ka XP pehle hi mil chuka hai — practice pakki ho rahi hai.";
+            result.innerHTML = "🎉 Right again! You already earned today's XP — your practice is getting strong.";
           }
           renderDailyStatus();
           checkBadges();
         } else if (res.ok) {
           result.className = "check-result fail";
-          result.innerHTML = "Code chala, lekin jawab alag aaya. Chahiye tha: <b>" +
-            esc(ch.expected.replace(/\n/g, ", ")) + "</b> · Aaya: <b>" +
-            esc(out.replace(/\n/g, ", ") || "(kuch nahi)") + "</b>. Hint dekh ke theek karo. 💪";
+          result.innerHTML = "Your code ran, but the answer was different. We needed: <b>" +
+            esc(ch.expected.replace(/\n/g, ", ")) + "</b> · We got: <b>" +
+            esc(out.replace(/\n/g, ", ") || "(nothing)") + "</b>. Look at the hint and fix it. 💪";
         } else {
           result.className = "check-result fail";
-          result.textContent = "Abhi nahi hua — koi baat nahi! Upar output padho, hint lo, phir try karo. 🙌";
+          result.textContent = "Not yet — that is okay! Read the output above, take a hint, then try again. 🙌";
         }
       });
     });
@@ -313,18 +313,18 @@
     for (var i = 0; i < 7; i++) if (set[app.istDateOffset(i)]) weekActive++;
     var goal = 5, pct = Math.min(100, Math.round(weekActive / goal * 100));
     host.innerHTML = '<div class="card feature-card"><h2>🔥 Streak calendar ' +
-      '<small class="feature-sub">pichhle 28 din</small></h2>' +
-      '<div class="streak-layout"><div class="streak-grid" aria-label="Pichhle 28 din ki activity">' +
+      '<small class="feature-sub">the last 28 days</small></h2>' +
+      '<div class="streak-layout"><div class="streak-grid" aria-label="Your activity in the last 28 days">' +
       dots + "</div>" +
       '<div class="weekly-goal"><div class="ring-wrap small-ring">' +
       '<svg class="ring" viewBox="0 0 84 84" aria-hidden="true">' +
       '<circle class="ring-bg" cx="42" cy="42" r="36"></circle>' +
       '<circle class="ring-fg" cx="42" cy="42" r="36" style="stroke-dashoffset:' +
       (226.2 * (1 - pct / 100)) + '"></circle></svg>' +
-      '<div class="ring-num"><b>' + weekActive + "/" + goal + "</b><span>din</span></div></div>" +
-      "<p><b>Hafta goal:</b> 7 din mein " + goal + " din seekho.<br>" +
-      (weekActive >= goal ? "🎉 Goal poora! Shabash!" :
-        "Abhi " + (goal - weekActive) + " din aur chahiye is hafte.") + "</p></div></div></div>";
+      '<div class="ring-num"><b>' + weekActive + "/" + goal + "</b><span>days</span></div></div>" +
+      "<p><b>Weekly goal:</b> learn on " + goal + " days out of 7.<br>" +
+      (weekActive >= goal ? "🎉 Goal complete! Well done!" :
+        "You need " + (goal - weekActive) + " more days this week.") + "</p></div></div></div>";
   }
 
   /* ---------------- practice hub ---------------- */
@@ -332,10 +332,10 @@
     var host = $("practiceHub");
     if (!host) return;
     host.innerHTML = '<div class="card feature-card"><h2>🃏 Practice hub</h2>' +
-      '<p class="feature-task">Seekha hua pakka karo — flashcards dohrao, galtiyon se seekho.</p>' +
+      '<p class="feature-task">Make what you learned strong — repeat the flashcards and learn from your mistakes.</p>' +
       '<div class="hub-actions">' +
       '<button type="button" class="btn blue" id="hubFlashBtn">🃏 Flashcards (<span id="hubFlashCount"></span>)</button>' +
-      '<button type="button" class="btn ghost" id="hubDiaryBtn">📓 Galti Diary (<span id="hubDiaryCount"></span>)</button>' +
+      '<button type="button" class="btn ghost" id="hubDiaryBtn">📓 Mistake Diary (<span id="hubDiaryCount"></span>)</button>' +
       "</div></div>";
     $("hubFlashBtn").addEventListener("click", function () { app.showView("practice"); });
     $("hubDiaryBtn").addEventListener("click", function () {
@@ -349,8 +349,8 @@
   }
   function renderHubCounts() {
     var f = $("hubFlashCount"), d = $("hubDiaryCount");
-    if (f) f.textContent = state().flashKnown.length + "/" + FLASHCARDS.length + " yaad";
-    if (d) d.textContent = state().mistakes.length + " sawaal";
+    if (f) f.textContent = state().flashKnown.length + "/" + FLASHCARDS.length + " remembered";
+    if (d) d.textContent = state().mistakes.length + " to review";
   }
 
   /* ---------------- flashcards ---------------- */
@@ -369,20 +369,20 @@
     var card = FLASHCARDS[flashOrder[flashIdx]];
     var known = state().flashKnown.indexOf(card.id) !== -1;
     host.innerHTML = '<div class="card feature-card"><h2>🃏 Revision flashcards ' +
-      '<small class="feature-sub">' + state().flashKnown.length + "/" + FLASHCARDS.length + " yaad</small></h2>" +
+      '<small class="feature-sub">' + state().flashKnown.length + "/" + FLASHCARDS.length + " remembered</small></h2>" +
       '<button type="button" class="flashcard' + (flashFlipped ? " is-flipped" : "") +
-      '" id="flashCardBtn" aria-label="Flashcard palto">' +
-      '<span class="flash-side flash-front"><small>SAWAAL · tap karke palto</small><b>' +
-      esc(card.front) + "</b>" + (known ? '<span class="flash-known">✅ Yaad hai</span>' : "") + "</span>" +
-      '<span class="flash-side flash-back"><small>JAWAB</small><b>' + esc(card.back) + "</b>" +
+      '" id="flashCardBtn" aria-label="Flip the flashcard">' +
+      '<span class="flash-side flash-front"><small>QUESTION · tap to flip</small><b>' +
+      esc(card.front) + "</b>" + (known ? '<span class="flash-known">✅ I remember</span>' : "") + "</span>" +
+      '<span class="flash-side flash-back"><small>ANSWER</small><b>' + esc(card.back) + "</b>" +
       "<pre>" + esc(card.code) + "</pre></span></button>" +
       '<p class="feature-sub center">Card ' + (flashIdx + 1) + " / " + FLASHCARDS.length + "</p>" +
       '<div class="editor-actions flash-actions">' +
-      '<button type="button" class="btn ghost small" id="flashPrevBtn">← Pichhla</button>' +
+      '<button type="button" class="btn ghost small" id="flashPrevBtn">← Previous</button>' +
       '<button type="button" class="btn ghost small" id="flashShuffleBtn">🔀 Shuffle</button>' +
-      '<button type="button" class="btn ghost small" id="flashAgainBtn">🔁 Phir dikhao</button>' +
-      '<button type="button" class="btn primary small" id="flashKnownBtn">✅ Yaad hai</button>' +
-      '<button type="button" class="btn ghost small" id="flashNextBtn">Agla →</button></div></div>';
+      '<button type="button" class="btn ghost small" id="flashAgainBtn">🔁 Show again</button>' +
+      '<button type="button" class="btn primary small" id="flashKnownBtn">✅ I remember it</button>' +
+      '<button type="button" class="btn ghost small" id="flashNextBtn">Next →</button></div></div>';
     $("flashCardBtn").addEventListener("click", function () {
       flashFlipped = !flashFlipped;
       this.classList.toggle("is-flipped", flashFlipped);
@@ -396,20 +396,20 @@
     $("flashNextBtn").addEventListener("click", function () { move(1); });
     $("flashShuffleBtn").addEventListener("click", function () {
       shuffleArr(flashOrder); flashIdx = 0; flashFlipped = false; renderFlash();
-      app.toast("🔀 Cards shuffle ho gaye!");
+      app.toast("🔀 The cards are shuffled!");
     });
     $("flashAgainBtn").addEventListener("click", function () {
       var s = state();
       s.flashKnown = s.flashKnown.filter(function (id) { return id !== card.id; });
       save(); app.touchStreak();
-      app.toast("Koi baat nahi — yeh card phir aayega. Dohraana hi yaad pakka karta hai. 💪");
+      app.toast("That is okay — this card will come again. Repeating makes memory strong. 💪");
       move(1); renderHubCounts();
     });
     $("flashKnownBtn").addEventListener("click", function () {
       var s = state();
       if (s.flashKnown.indexOf(card.id) === -1) {
         s.flashKnown.push(card.id); save();
-        app.toast("✅ Yaad pakka! " + s.flashKnown.length + "/" + FLASHCARDS.length + " cards ho gaye.");
+        app.toast("✅ You remember it! " + s.flashKnown.length + "/" + FLASHCARDS.length + " cards done.");
       }
       app.touchStreak();
       checkBadges();
@@ -417,7 +417,7 @@
     });
   }
 
-  /* ---------------- galti diary (mistake notebook) ---------------- */
+  /* ---------------- mistake diary (mistake notebook) ---------------- */
   function questionId(lessonId, q) {
     var h = 0, s = String(lessonId || "") + "|" + String(q && q.q || "");
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
@@ -443,22 +443,22 @@
     var host = $("mistakeCard");
     if (!host) return;
     var list = state().mistakes;
-    var html = '<div class="card feature-card"><h2>📓 Galti Diary ' +
-      '<small class="feature-sub">galti = sabse badi teacher</small></h2>';
+    var html = '<div class="card feature-card"><h2>📓 Mistake Diary ' +
+      '<small class="feature-sub">a mistake is the best teacher</small></h2>';
     if (!list.length) {
-      html += '<p class="feature-task">🌟 Abhi diary khaali hai — matlab ya toh quiz mein sab sahi ho raha hai, ' +
-        "ya quiz abhi khela nahi. Jo sawaal galat hoga, woh yahan apne aap aa jayega taaki dohra sako.</p>";
+      html += '<p class="feature-task">🌟 Your diary is empty right now — that means your quiz answers are right, ' +
+        "or you have not played the quiz yet. A wrong question will come here by itself, so you can repeat it.</p>";
     } else {
       html += list.map(function (m) {
         var lesson = app.lessons.filter(function (l) { return l.id === m.lessonId; })[0];
         return '<div class="mistake-item"><p class="mistake-q">' + esc(m.q) + "</p>" +
-          '<p class="mistake-a">✅ Sahi jawab: <b>' + esc(m.options[m.answer] || "") + "</b></p>" +
+          '<p class="mistake-a">✅ Correct answer: <b>' + esc(m.options[m.answer] || "") + "</b></p>" +
           (m.why ? '<p class="mistake-why">' + esc(m.why) + "</p>" : "") +
           '<div class="editor-actions">' +
           (lesson ? '<button type="button" class="btn ghost small" data-diary-lesson="' +
-            esc(lesson.id) + '">📚 Lesson ' + lesson.num + " dohrao</button>" : "") +
+            esc(lesson.id) + '">📚 Repeat Lesson ' + lesson.num + "</button>" : "") +
           '<button type="button" class="btn blue small" data-diary-done="' + esc(m.id) +
-          '">✅ Samajh gaya, hata do</button></div></div>';
+          '">✅ I understand — remove it</button></div></div>';
       }).join("");
     }
     host.innerHTML = html + "</div>";
@@ -467,7 +467,7 @@
         var id = btn.getAttribute("data-diary-done");
         state().mistakes = state().mistakes.filter(function (m) { return m.id !== id; });
         save(); renderDiary(); renderHubCounts();
-        app.toast("✅ Samajh gaya — diary se hat gaya. Shabash!");
+        app.toast("✅ You understand it — removed from your diary. Well done!");
       });
     });
     host.querySelectorAll("[data-diary-lesson]").forEach(function (btn) {
@@ -488,14 +488,14 @@
   function buildLibrary() {
     var host = $("programLibrary");
     if (!host) return;
-    host.innerHTML = '<div class="card feature-card"><h2>💾 Mere programs</h2>' +
-      '<p class="feature-task">Playground wala code naam deke save karo — login hai toh dusre phone pe bhi milega. ' +
-      "Share link se dost ko bhej bhi sakte ho.</p>" +
+    host.innerHTML = '<div class="card feature-card"><h2>💾 My programs</h2>' +
+      '<p class="feature-task">Save your Playground code with a name — if you are logged in, you will get it on another phone too. ' +
+      "You can also send it to a friend with a share link.</p>" +
       '<div class="program-save-row">' +
-      '<input id="programName" type="text" maxlength="60" placeholder="Program ka naam, jaise Mera Calculator" aria-label="Program ka naam">' +
-      '<button type="button" class="btn primary" id="programSaveBtn">💾 Save karo</button></div>' +
+      '<input id="programName" type="text" maxlength="60" placeholder="Program name, like My Calculator" aria-label="Program name">' +
+      '<button type="button" class="btn primary" id="programSaveBtn">💾 Save</button></div>' +
       '<div class="editor-actions">' +
-      '<button type="button" class="btn blue small" id="programShareBtn">🔗 Share link copy karo</button></div>' +
+      '<button type="button" class="btn blue small" id="programShareBtn">🔗 Copy share link</button></div>' +
       '<div id="programList"></div></div>';
     $("programSaveBtn").addEventListener("click", saveProgram);
     $("programName").addEventListener("keydown", function (e) {
@@ -506,12 +506,12 @@
       if (!editor) return;
       var code = editor.getCode();
       if (code.length > 8000) {
-        app.toast("Code bahut lamba hai share link ke liye — Copy code wala button use karo.");
+        app.toast("This code is too long for a share link — use the Copy code button.");
         return;
       }
       var url = global.location.origin + global.location.pathname +
         "#code=" + encodeCodeForHash(code);
-      app.copyText(url, "🔗 Share link copy ho gaya — dost ko bhejo, code seedha khulega!");
+      app.copyText(url, "🔗 Share link copied — send it to a friend and the code will open right away!");
     });
     renderPrograms();
   }
@@ -520,15 +520,15 @@
     var nameInput = $("programName");
     if (!editor || !nameInput) return;
     var code = editor.getCode();
-    if (!code.trim()) { app.toast("Pehle kuch code likho, phir save karo."); return; }
-    if (code.length > 20000) { app.toast("Code bahut lamba hai (20000 akshar se zyada) — chhota karo."); return; }
-    var name = nameInput.value.trim() || "Mera program";
+    if (!code.trim()) { app.toast("Write some code first. Then save it."); return; }
+    if (code.length > 20000) { app.toast("This code is too long (more than 20000 letters) — make it shorter."); return; }
+    var name = nameInput.value.trim() || "My program";
     var s = state();
     var existing = visiblePrograms().filter(function (p) {
       return p.name.toLowerCase() === name.toLowerCase();
     })[0];
     if (!existing && visiblePrograms().length >= 30) {
-      app.toast("30 programs ho gaye hain — pehle kuch purane delete karo.");
+      app.toast("You have 30 programs — delete some old ones first.");
       return;
     }
     var now = Date.now();
@@ -541,7 +541,7 @@
     }
     save();
     nameInput.value = "";
-    app.toast("💾 \"" + name + "\" save ho gaya!");
+    app.toast("💾 \"" + name + "\" is saved!");
     renderPrograms();
     checkBadges();
   }
@@ -550,17 +550,17 @@
     if (!host) return;
     var list = visiblePrograms();
     if (!list.length) {
-      host.innerHTML = '<p class="feature-sub">Abhi koi program save nahi hai. Upar code likho, naam do, Save dabao. 🌱</p>';
+      host.innerHTML = '<p class="feature-sub">No program is saved yet. Write code above, give it a name, and press Save. 🌱</p>';
       return;
     }
     host.innerHTML = list.map(function (p) {
-      var when = p.updatedAt ? new Date(p.updatedAt).toLocaleDateString("hi-IN",
+      var when = p.updatedAt ? new Date(p.updatedAt).toLocaleDateString("en-IN",
         { day: "numeric", month: "short" }) : "";
       return '<div class="program-item"><div class="program-meta"><b>' + esc(p.name) + "</b>" +
         "<span>" + esc(when) + " · " + p.code.split("\n").length + " lines</span></div>" +
         '<div class="program-actions">' +
-        '<button type="button" class="btn blue small" data-program-load="' + esc(p.id) + '">▶ Kholo</button>' +
-        '<button type="button" class="btn ghost small" data-program-rename="' + esc(p.id) + '">✏️ Naam</button>' +
+        '<button type="button" class="btn blue small" data-program-load="' + esc(p.id) + '">▶ Open</button>' +
+        '<button type="button" class="btn ghost small" data-program-rename="' + esc(p.id) + '">✏️ Name</button>' +
         '<button type="button" class="btn ghost small" data-program-delete="' + esc(p.id) + '">🗑</button>' +
         "</div></div>";
     }).join("");
@@ -572,7 +572,7 @@
         var editor = app.getPlaygroundEditor();
         if (p && editor) {
           editor.setCode(p.code);
-          app.toast("▶ \"" + p.name + "\" khul gaya — chalao!");
+          app.toast("▶ \"" + p.name + "\" is open — run it!");
           editor.textarea.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       });
@@ -583,12 +583,12 @@
           return x.id === btn.getAttribute("data-program-rename");
         })[0];
         if (!p) return;
-        var name = global.prompt("Program ka naya naam:", p.name);
+        var name = global.prompt("New name for the program:", p.name);
         if (name && name.trim()) {
           p.name = name.trim().slice(0, 60);
           p.updatedAt = Date.now();
           save(); renderPrograms();
-          app.toast("✏️ Naam badal gaya: " + p.name);
+          app.toast("✏️ Name changed: " + p.name);
         }
       });
     });
@@ -598,12 +598,12 @@
           return x.id === btn.getAttribute("data-program-delete");
         })[0];
         if (!p) return;
-        if (!global.confirm("\"" + p.name + "\" delete kar dein?")) return;
-        p.deleted = true;           /* tombstone: delete dusre device pe bhi lagega */
+        if (!global.confirm("Delete \"" + p.name + "\"?")) return;
+        p.deleted = true;           /* tombstone: the delete applies on other devices too */
         p.code = "";
         p.updatedAt = Date.now();
         save(); renderPrograms();
-        app.toast("🗑 Program delete ho gaya.");
+        app.toast("🗑 Program deleted.");
       });
     });
   }
@@ -619,14 +619,14 @@
       if (editor && code) {
         editor.setCode(code);
         app.showView("playground");
-        app.toast("🔗 Dost ka code aa gaya — ▶ dabao aur chalao!");
+        app.toast("🔗 Your friend's code is here — press ▶ and run it!");
       }
     } catch (e) {
-      app.toast("Share link samajh nahi aaya — link poora copy hua tha kya?");
+      app.toast("We could not read that share link — was the whole link copied?");
     }
   }
 
-  /* ---------------- suno (read aloud) ---------------- */
+  /* ---------------- read aloud ---------------- */
   function stopSpeaking() {
     if ("speechSynthesis" in global) global.speechSynthesis.cancel();
     document.querySelectorAll("[data-suno-stop]").forEach(function (b) { b.hidden = true; });
@@ -637,7 +637,7 @@
     var btn = e.target.closest ? e.target.closest("[data-suno-lesson]") : null;
     if (!btn) return;
     if (!("speechSynthesis" in global)) {
-      app.toast("Is browser mein sunane wali suvidha nahi hai — padh ke seekho, woh bhi mast hai.");
+      app.toast("This browser cannot read aloud — reading it yourself is great too.");
       return;
     }
     var lesson = app.lessons.filter(function (l) {
@@ -645,22 +645,22 @@
     })[0];
     if (!lesson) return;
     stopSpeaking();
-    var text = lesson.title + ". " + lesson.analogy + " Ab steps suno. " +
+    var text = lesson.title + ". " + lesson.analogy + " Now listen to the steps. " +
       lesson.steps.join(". ");
     var utter = new SpeechSynthesisUtterance(text);
     var voices = global.speechSynthesis.getVoices() || [];
-    var hindi = voices.filter(function (v) {
-      return /^hi/i.test(v.lang || "");
+    var english = voices.filter(function (v) {
+      return /^en/i.test(v.lang || "");
     })[0];
-    if (hindi) { utter.voice = hindi; utter.lang = hindi.lang; }
-    else utter.lang = "hi-IN";
+    if (english) { utter.voice = english; utter.lang = english.lang; }
+    else utter.lang = "en-IN";
     utter.rate = 0.95;
     var row = btn.parentElement;
     var stop = row ? row.querySelector("[data-suno-stop]") : null;
     if (stop) stop.hidden = false;
     utter.onend = utter.onerror = function () { if (stop) stop.hidden = true; };
     global.speechSynthesis.speak(utter);
-    app.toast("🔊 Lesson sunaya ja raha hai — roko button se band kar sakte ho.");
+    app.toast("🔊 Reading the lesson aloud — you can stop it with the stop button.");
   });
 
   /* ---------------- share card + certificate PNG ---------------- */
@@ -684,11 +684,11 @@
     ctx.fillText("PyForge", w / 2, 280);
     ctx.fillStyle = "#a7b4cc";
     ctx.font = "600 34px system-ui, sans-serif";
-    ctx.fillText("Python seekho, bilkul zero se 🐍", w / 2, 332);
+    ctx.fillText("Learn Python, right from zero 🐍", w / 2, 332);
   }
   function shareCanvas(canvas, filename, title) {
     canvas.toBlob(function (blob) {
-      if (!blob) { app.toast("Card nahi bana — phir try karo."); return; }
+      if (!blob) { app.toast("The card could not be made — please try again."); return; }
       var file = null;
       try { file = new File([blob], filename, { type: "image/png" }); } catch (e) {}
       if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
@@ -700,7 +700,7 @@
       a.href = url; a.download = filename;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      app.toast("⬇ Card download ho gaya — status pe lagao!");
+      app.toast("⬇ Card downloaded — put it on your status!");
     }, "image/png");
   }
   function makeProgressCard() {
@@ -718,7 +718,7 @@
       ["⭐ XP", String(s.xp)],
       ["📚 Lessons", s.done.length + " / " + app.lessons.length],
       ["🏅 Level", li.level + " · " + li.name],
-      ["🔥 Streak", app.streakCount() + " din"],
+      ["🔥 Streak", app.streakCount() + " days"],
       ["🎖 Badges", s.badges.length + " / " + BADGES.length]
     ];
     ctx.textAlign = "left";
@@ -735,7 +735,7 @@
       ctx.fillText(row[1], 890, y);
       ctx.textAlign = "left";
     });
-    shareCanvas(canvas, "pyforge-progress.png", "Meri PyForge progress");
+    shareCanvas(canvas, "pyforge-progress.png", "My PyForge progress");
   }
   function makeCertificate() {
     var s = state();
@@ -758,7 +758,7 @@
     ctx.fillText("Certificate of Awesomeness", 800, 360);
     ctx.fillStyle = "#a7b4cc";
     ctx.font = "600 40px system-ui, sans-serif";
-    ctx.fillText("Yeh certificate garv se diya jata hai", 800, 450);
+    ctx.fillText("This certificate is proudly given to", 800, 450);
     ctx.fillStyle = "#f2f5fb";
     ctx.font = "900 92px system-ui, sans-serif";
     ctx.fillText(name, 800, 580);
@@ -768,14 +768,14 @@
     ctx.setLineDash([]);
     ctx.fillStyle = "#a7b4cc";
     ctx.font = "600 42px system-ui, sans-serif";
-    ctx.fillText("jisne PyForge ke saare 13 lessons poore karke", 800, 710);
-    ctx.fillText("Python ki neev pakki kar li. Ab aage badho, coder! 🐍", 800, 772);
+    ctx.fillText("who finished all 13 PyForge lessons and", 800, 710);
+    ctx.fillText("built strong Python foundations. Keep going, coder! 🐍", 800, 772);
     ctx.fillStyle = "#FFD43B";
     ctx.font = "800 40px system-ui, sans-serif";
-    var dateText = new Date().toLocaleDateString("hi-IN",
+    var dateText = new Date().toLocaleDateString("en-IN",
       { day: "numeric", month: "long", year: "numeric" });
     ctx.fillText("⭐ " + s.xp + " XP  ·  " + dateText + "  ·  PyForge", 800, 920);
-    shareCanvas(canvas, "pyforge-certificate.png", "Mera PyForge certificate");
+    shareCanvas(canvas, "pyforge-certificate.png", "My PyForge certificate");
   }
 
   /* ---------------- PWA install + service worker ---------------- */
@@ -790,14 +790,14 @@
     deferredInstall = null;
     var btn = $("installBtn");
     if (btn) btn.hidden = true;
-    app.toast("🎉 PyForge app install ho gaya — home screen se kholo!");
+    app.toast("🎉 The PyForge app is installed — open it from your home screen!");
   });
   function bindInstall() {
     var btn = $("installBtn");
     if (!btn) return;
     btn.addEventListener("click", function () {
       if (!deferredInstall) {
-        app.toast("Browser ke menu mein \"Install app\" ya \"Home screen pe jodo\" dhundho.");
+        app.toast("Look for \"Install app\" or \"Add to Home screen\" in your browser menu.");
         return;
       }
       deferredInstall.prompt();
@@ -827,16 +827,16 @@
           }
         });
       });
-    }).catch(function () { /* offline support best-effort hai */ });
+    }).catch(function () { /* offline support is best-effort */ });
   }
   function showUpdateBanner() {
     if ($("updateBanner")) return;
     var bar = document.createElement("div");
     bar.id = "updateBanner";
     bar.className = "update-banner";
-    bar.innerHTML = "<span>✨ Naya version aa gaya hai!</span>" +
-      '<button type="button" class="btn primary small" id="updateRefreshBtn">Refresh karo</button>' +
-      '<button type="button" class="btn ghost small" id="updateLaterBtn">Baad mein</button>';
+    bar.innerHTML = "<span>✨ A new version is here!</span>" +
+      '<button type="button" class="btn primary small" id="updateRefreshBtn">Refresh</button>' +
+      '<button type="button" class="btn ghost small" id="updateLaterBtn">Later</button>';
     document.body.appendChild(bar);
     $("updateRefreshBtn").addEventListener("click", function () { global.location.reload(); });
     $("updateLaterBtn").addEventListener("click", function () { bar.remove(); });

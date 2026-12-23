@@ -67,7 +67,7 @@
       if (!pr || typeof pr !== "object" || typeof pr.id !== "string" || !pr.id) return;
       var clean = {
         id: pr.id.slice(0, 80),
-        name: (typeof pr.name === "string" && pr.name.trim() ? pr.name.trim() : "Mera program").slice(0, 60),
+        name: (typeof pr.name === "string" && pr.name.trim() ? pr.name.trim() : "My program").slice(0, 60),
         code: typeof pr.code === "string" ? pr.code.slice(0, 20000) : "",
         updatedAt: cleanNumber(pr.updatedAt),
         deleted: pr.deleted === true
@@ -75,7 +75,7 @@
       if (!byId[clean.id] || clean.updatedAt >= byId[clean.id].updatedAt) byId[clean.id] = clean;
     });
     Object.keys(byId).forEach(function (id) { out.push(byId[id]); });
-    /* Tombstones bhi rakho taaki delete dusre device pe bhi lage; kul cap 60. */
+    /* Keep tombstones too, so deletes apply on other devices; total cap 60. */
     return out.sort(function (a, b) { return b.updatedAt - a.updatedAt; }).slice(0, 60);
   }
   function cleanEditorPrefs(value) {
@@ -159,27 +159,27 @@
     var raw = String((error && (error.message || error.msg || error.error_description)) || error || "");
     var lower = raw.toLowerCase();
     if (/invalid login credentials|invalid credentials|wrong password/.test(lower)) {
-      return "Email ya password galat hai. Dheere se check karke phir try karo.";
+      return "That email or password is wrong. Check slowly, then try again.";
     }
     if (/already registered|already exists|user already/.test(lower)) {
-      return "Is email se account pehle se hai. Login wala tab kholo aur andar aao.";
+      return "An account with this email already exists. Open the Log in tab and come in.";
     }
     if (/password.*(short|weak|least|characters)|weak password/.test(lower)) {
-      return "Password thoda mazboot rakho — kam se kam 6 characters, number mila lo toh aur achha.";
+      return "Make your password a little stronger — at least 6 characters. Adding a number is even better.";
     }
     if (/email.*(invalid|not valid)|invalid email/.test(lower)) {
-      return "Email sahi format mein likho, jaise naam@example.com.";
+      return "Write your email in the right format, like name@example.com.";
     }
     if (/rate limit|too many|security purposes|after \d+ seconds/.test(lower)) {
-      return "Bahut jaldi-jaldi try ho gaya. Ek minute ruko, phir try karo.";
+      return "That was too many tries, too fast. Wait one minute, then try again.";
     }
     if (/failed to fetch|network|offline|load failed|timed out|timeout/.test(lower)) {
-      return "Internet se connection nahi ban raha. Net check karke phir try karo — progress device mein safe hai.";
+      return "We cannot connect to the internet. Check your connection and try again — your progress is safe on this device.";
     }
     if (/email not confirmed|confirm your email/.test(lower)) {
-      return "Pehle email mein aaya confirmation link kholo, phir login karo.";
+      return "First open the confirmation link in your email, then log in.";
     }
-    return raw || "Kuch gadbad ho gayi. Thodi der baad phir try karo.";
+    return raw || "Something went wrong. Please try again in a little while.";
   }
 
   var api = {
@@ -231,9 +231,9 @@
   }
   function guestStatus() {
     if (!isConfigured()) {
-      setStatus("setup", "💾 Progress isi device mein save hai · Cloud login setup pending hai");
+      setStatus("setup", "💾 Your progress is saved on this device · Cloud login setup is pending");
     } else {
-      setStatus("guest", "💾 Guest mode · Progress isi device mein save hai");
+      setStatus("guest", "💾 Guest mode · Your progress is saved on this device");
     }
   }
 
@@ -274,7 +274,7 @@
 
   function request(path, options) {
     options = options || {};
-    if (!isConfigured()) return Promise.reject(new Error("Cloud login setup pending hai"));
+    if (!isConfigured()) return Promise.reject(new Error("Cloud login setup is pending"));
     var headers = {
       "apikey": SUPABASE_ANON_KEY,
       "Accept": "application/json"
@@ -302,7 +302,7 @@
         if (!res.ok) {
           var err = new Error(
             (data && (data.msg || data.message || data.error_description || data.error)) ||
-            ("Request fail ho gayi (" + res.status + ")")
+            ("Request failed (" + res.status + ")")
           );
           err.status = res.status;
           err.data = data;
@@ -312,20 +312,20 @@
       });
     }, function (err) {
       if (timeout) clearTimeout(timeout);
-      if (err && err.name === "AbortError") throw new Error("Network timeout ho gaya");
+      if (err && err.name === "AbortError") throw new Error("Network timed out");
       throw err;
     });
   }
 
   function refreshSession() {
-    if (!session || !session.refresh_token) return Promise.reject(new Error("Session nahi hai"));
+    if (!session || !session.refresh_token) return Promise.reject(new Error("No session"));
     return request("/auth/v1/token?grant_type=refresh_token", {
       method: "POST",
       auth: false,
       body: { refresh_token: session.refresh_token }
     }).then(function (data) {
       var next = normalizeSession(data);
-      if (!next) throw new Error("Session refresh nahi hua");
+      if (!next) throw new Error("Session refresh failed");
       saveSession(next);
       return next;
     });
@@ -336,12 +336,12 @@
     var delay = Math.max(5000, (session.expires_at * 1000) - Date.now() - 60000);
     refreshTimer = setTimeout(function () {
       refreshSession().catch(function () {
-        setStatus("offline", "⚠️ Session refresh nahi hua · Progress device mein safe hai");
+        setStatus("offline", "⚠️ Session refresh failed · Your progress is safe on this device");
       });
     }, Math.min(delay, 2147483647));
   }
   function ensureSession() {
-    if (!session) return Promise.reject(new Error("Login nahi hai"));
+    if (!session) return Promise.reject(new Error("Not logged in"));
     if (session.expires_at && session.expires_at * 1000 < Date.now() + 60000) {
       return refreshSession();
     }
@@ -360,7 +360,7 @@
 
   function fetchCloudProgress() {
     var user = currentUser();
-    if (!user) return Promise.reject(new Error("Login nahi hai"));
+    if (!user) return Promise.reject(new Error("Not logged in"));
     return authedRequest(
       "/rest/v1/progress?select=data,updated_at&user_id=eq." + encodeURIComponent(user.id),
       { method: "GET" }
@@ -371,7 +371,7 @@
   }
   function upsertCloudProgress(progress) {
     var user = currentUser();
-    if (!user) return Promise.reject(new Error("Login nahi hai"));
+    if (!user) return Promise.reject(new Error("Not logged in"));
     var data = normalizeProgress(progress);
     return authedRequest("/rest/v1/progress", {
       method: "POST",
@@ -391,14 +391,14 @@
     }
     if (!navigator.onLine) {
       syncPending = true;
-      setStatus("offline", "📴 Offline — device mein save hai, net aate hi sync hoga");
+      setStatus("offline", "📴 Offline — saved on this device, it will sync when you are back online");
       return Promise.resolve(false);
     }
     if (syncInFlight) {
       syncPending = true;
       return syncInFlight;
     }
-    setStatus("syncing", "☁️ Sync ho raha hai…");
+    setStatus("syncing", "☁️ Syncing…");
     var snapshot = hooks.getState ? hooks.getState() : {};
     syncInFlight = upsertCloudProgress(snapshot).then(function () {
       syncInFlight = null;
@@ -406,17 +406,17 @@
         syncPending = false;
         return syncNow("queued");
       }
-      setStatus("saved", "☁️ Save ho gaya · Account mein progress safe hai");
+      setStatus("saved", "☁️ Saved · Your progress is safe in your account");
       return true;
     }).catch(function (err) {
       syncInFlight = null;
       syncPending = true;
       if (!navigator.onLine || /fetch|network|timeout/i.test(String(err && err.message))) {
-        setStatus("offline", "📴 Offline — device mein save hai, net aate hi sync hoga");
+        setStatus("offline", "📴 Offline — saved on this device, it will sync when you are back online");
       } else {
-        setStatus("error", "⚠️ Cloud sync nahi hua · Progress device mein safe hai");
+        setStatus("error", "⚠️ Cloud sync failed · Your progress is safe on this device");
       }
-      if (reason === "manual") toast("Sync nahi hua — net check karke phir try karo");
+      if (reason === "manual") toast("Sync failed — check your connection and try again");
       return false;
     });
     return syncInFlight;
@@ -425,7 +425,7 @@
   function scheduleSync() {
     if (!isConfigured() || !currentUser()) return;
     syncPending = true;
-    setStatus("pending", "☁️ Progress save hone wali hai…");
+    setStatus("pending", "☁️ Your progress is about to save…");
     clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
       syncPending = false;
@@ -435,22 +435,22 @@
 
   function pullMergeAndPush() {
     if (!currentUser()) return Promise.resolve(false);
-    setStatus("syncing", "☁️ Tumhari progress la rahe hain…");
+    setStatus("syncing", "☁️ Bringing back your progress…");
     return fetchCloudProgress().then(function (cloud) {
       var local = hooks.getState ? hooks.getState() : {};
       var merged = mergeProgress(local, cloud || {});
       if (hooks.applyState) hooks.applyState(merged);
       return upsertCloudProgress(merged).then(function () {
         syncPending = false;
-        setStatus("saved", "☁️ Save ho gaya · Saari progress account mein hai");
+        setStatus("saved", "☁️ Saved · All your progress is in your account");
         return true;
       });
     }).catch(function (err) {
       syncPending = true;
       if (!navigator.onLine || /fetch|network|timeout/i.test(String(err && err.message))) {
-        setStatus("offline", "📴 Offline — device mein save hai, net aate hi sync hoga");
+        setStatus("offline", "📴 Offline — saved on this device, it will sync when you are back online");
       } else {
-        setStatus("error", "⚠️ Progress cloud se nahi aayi · Device wali progress safe hai");
+        setStatus("error", "⚠️ Your progress did not come from the cloud · The progress on this device is safe");
       }
       return false;
     });
@@ -468,14 +468,14 @@
       avatar.hidden = false;
       avatar.textContent = (name.charAt(0) || "P").toUpperCase();
       label.textContent = shortName(user);
-      btn.setAttribute("aria-label", "Account kholo — " + (user.email || name));
+      btn.setAttribute("aria-label", "Open account — " + (user.email || name));
       btn.title = user.email || name;
     } else {
       avatar.hidden = true;
       avatar.textContent = "";
-      label.textContent = "Login karo";
-      btn.setAttribute("aria-label", "Login karo ya account banao");
-      btn.title = "Login karo — progress har device pe milegi";
+      label.textContent = "Log in";
+      btn.setAttribute("aria-label", "Log in or create an account");
+      btn.title = "Log in — get your progress on every device";
     }
     updateProfileUi();
   }
@@ -501,14 +501,14 @@
     var submit = $("authSubmit");
     if (!submit) return;
     submit.disabled = busy || !isConfigured();
-    submit.textContent = busy ? (label || "Ruko, ho raha hai…") : submitLabel();
+    submit.textContent = busy ? (label || "Wait, working on it…") : submitLabel();
   }
   function submitLabel() {
-    if (!isConfigured()) return "Cloud setup pending hai";
-    if (mode === "signup") return "Account banao aur shuru karo";
-    if (mode === "forgot") return "Password reset link bhejo";
-    if (mode === "reset") return "Naya password save karo";
-    return "Login karo";
+    if (!isConfigured()) return "Cloud setup is pending";
+    if (mode === "signup") return "Create account and start";
+    if (mode === "forgot") return "Send password reset link";
+    if (mode === "reset") return "Save new password";
+    return "Log in";
   }
   function setMode(next) {
     mode = next;
@@ -538,21 +538,21 @@
     if (backBtn) backBtn.hidden = mode !== "forgot";
 
     if (title) {
-      title.textContent = isProfile ? "Tumhara account" :
-        mode === "signup" ? "Account banao" :
-        mode === "forgot" ? "Password bhool gaye?" :
-        mode === "reset" ? "Naya password banao" : "Wapas swagat hai 👋";
+      title.textContent = isProfile ? "Your account" :
+        mode === "signup" ? "Create account" :
+        mode === "forgot" ? "Forgot your password?" :
+        mode === "reset" ? "Create a new password" : "Welcome back 👋";
     }
     if (subtitle) {
       subtitle.textContent = isProfile ?
-        "Progress account mein save hoti hai — dusre phone pe login karte hi wapas aa jayegi." :
+        "Your progress is saved in your account — log in on another phone and it comes right back." :
         mode === "signup" ?
-          "Ek account, saari progress safe. Lessons, XP aur streak har device pe milenge." :
+          "One account, all your progress safe. Lessons, XP and your streak on every device." :
           mode === "forgot" ?
-            "Email likho, password badalne ka link bhej denge. Koi tension nahi." :
+            "Type your email and we will send a link to change your password. No worries." :
           mode === "reset" ?
-            "Reset link kaam kar gaya. Ab naya password likho aur save karo." :
-            "Login karte hi tumhari saari progression turant aa jayegi.";
+            "The reset link worked. Now type a new password and save it." :
+            "Log in, and all your progress will come back right away.";
     }
 
     var setup = $("authSetupNote");
@@ -598,24 +598,24 @@
 
   function validateForm(email, password) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return "Email sahi format mein likho, jaise naam@example.com.";
+      return "Write your email in the right format, like name@example.com.";
     }
     if (mode === "reset") {
-      return password.length < 6 ? "Naya password kam se kam 6 characters ka rakho." : "";
+      return password.length < 6 ? "Make your new password at least 6 characters long." : "";
     }
     if (mode !== "forgot" && password.length < 6) {
-      return "Password kam se kam 6 characters ka rakho.";
+      return "Make your password at least 6 characters long.";
     }
     return "";
   }
 
   function afterSession(data, successMessage) {
     var next = normalizeSession(data);
-    if (!next) throw new Error("Login session nahi mila");
+    if (!next) throw new Error("Login session not found");
     saveSession(next);
     return pullMergeAndPush().then(function (synced) {
       closeAuth();
-      toast(synced ? successMessage : "Login ho gaya — sync net aate hi ho jayega");
+      toast(synced ? successMessage : "You are logged in — sync will finish when you are back online");
       updateAccountUi();
       return true;
     });
@@ -624,7 +624,7 @@
   function handleSubmit(event) {
     event.preventDefault();
     if (!isConfigured()) {
-      setMessage("Cloud login setup pending hai. Abhi progress isi device mein safe save ho rahi hai.", "info");
+      setMessage("Cloud login setup is pending. For now, your progress is saved safely on this device.", "info");
       return;
     }
     var email = $("authEmail").value.trim().toLowerCase();
@@ -636,9 +636,9 @@
       return;
     }
     setMessage("");
-    setBusy(true, mode === "signup" ? "Account ban raha hai…" :
-      mode === "forgot" ? "Link bheja ja raha hai…" :
-      mode === "reset" ? "Password save ho raha hai…" : "Login ho raha hai…");
+    setBusy(true, mode === "signup" ? "Creating your account…" :
+      mode === "forgot" ? "Sending the link…" :
+      mode === "reset" ? "Saving your password…" : "Logging you in…");
 
     var action;
     if (mode === "reset") {
@@ -649,7 +649,7 @@
         return pullMergeAndPush();
       }).then(function () {
         closeAuth();
-        toast("✅ Naya password save ho gaya — progress bhi aa gayi!");
+        toast("✅ New password saved — and your progress is back!");
       });
     } else if (mode === "forgot") {
       action = request("/auth/v1/recover", {
@@ -657,7 +657,7 @@
         auth: false,
         body: { email: email }
       }).then(function () {
-        setMessage("Agar is email se account hai, toh password reset link bhej diya hai. Inbox aur spam dono check karna. 📩", "success");
+        setMessage("If an account exists with this email, we have sent a password reset link. Check both your inbox and spam. 📩", "success");
       });
     } else if (mode === "signup") {
       action = request("/auth/v1/signup", {
@@ -666,16 +666,16 @@
         body: { email: email, password: password }
       }).then(function (data) {
         if (data && data.access_token) {
-          return afterSession(data, "🎉 Account ban gaya — progress save ho gayi!");
+          return afterSession(data, "🎉 Account created — your progress is saved!");
         }
         var identities = data && data.user && data.user.identities;
         if (Array.isArray(identities) && identities.length === 0) {
           setMode("login");
-          setMessage("Is email se account pehle se hai. Password daal ke login karo.", "info");
+          setMessage("An account with this email already exists. Enter your password and log in.", "info");
           return false;
         }
         setMode("login");
-        setMessage("Account ban gaya! Email mein confirmation link aaya hoga — use kholo, phir yahan login karo. 📩", "success");
+        setMessage("Account created! A confirmation link should be in your email — open it, then log in here. 📩", "success");
         return false;
       });
     } else {
@@ -684,7 +684,7 @@
         auth: false,
         body: { email: email, password: password }
       }).then(function (data) {
-        return afterSession(data, "👋 Login ho gaya — saari progress aa gayi!");
+        return afterSession(data, "👋 You are logged in — all your progress is back!");
       });
     }
 
@@ -703,7 +703,7 @@
       saveSession(null);
       guestStatus();
       closeAuth();
-      toast("Logout ho gaya — progress is device mein ab bhi safe hai 👋");
+      toast("You are logged out — your progress is still safe on this device 👋");
     };
     if (!isConfigured() || !session) {
       finish();
@@ -750,7 +750,7 @@
         var input = $("authPassword");
         var show = input.type === "password";
         input.type = show ? "text" : "password";
-        toggle.textContent = show ? "Chhupao" : "Dikhao";
+        toggle.textContent = show ? "Hide" : "Show";
         toggle.setAttribute("aria-pressed", show ? "true" : "false");
         input.focus();
       });
@@ -770,7 +770,7 @@
     global.addEventListener("offline", function () {
       if (currentUser()) {
         syncPending = true;
-        setStatus("offline", "📴 Offline — device mein save hai, net aate hi sync hoga");
+        setStatus("offline", "📴 Offline — saved on this device, it will sync when you are back online");
       }
     });
   }
@@ -788,7 +788,7 @@
     var type = params.get("type") || "";
     if (!error && !accessToken) return Promise.resolve(null);
 
-    /* Tokens URL mein rehna nahi chahiye — turant saaf karo. */
+    /* Tokens should not stay in the URL — clear them right away. */
     if (global.history && global.history.replaceState) {
       global.history.replaceState(null, "", global.location.pathname + global.location.search);
     }
@@ -814,13 +814,13 @@
         token_type: session.token_type,
         user: user
       });
-      if (!next) throw new Error("Account session nahi mila");
+      if (!next) throw new Error("Account session not found");
       saveSession(next);
       return type || "session";
     }).catch(function () {
       saveSession(null);
       openAuth("login");
-      setMessage("Link purana ya expire ho gaya hai. Phir se login ya reset try karo.", "error");
+      setMessage("That link is old or has expired. Try logging in or resetting again.", "error");
       return "error";
     });
   }
@@ -850,7 +850,7 @@
       }
       if (hashType && hashType !== "error" && currentUser()) {
         return pullMergeAndPush().then(function () {
-          toast("👋 Login ho gaya — saari progress aa gayi!");
+          toast("👋 You are logged in — all your progress is back!");
           return true;
         });
       }
