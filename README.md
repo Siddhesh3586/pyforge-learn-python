@@ -22,7 +22,11 @@ function = machine), phir khud code chala ke.
 - **Quiz mode** — saare lessons se 10 sawaal, har jawab samjhaya jata hai.
 - **Cheat Sheet** — searchable, har card copy karke playground mein chala sakte ho.
 - **Progress** — XP, level, streak, progress ring, aur 13/13 pe certificate.
-  Sab sirf tumhare browser mein save hota hai (localStorage), kuch upload nahi hota.
+  Guest mode mein progress browser mein save hoti hai. Account login karne pe
+  wahi progression cloud se jud jati hai aur dusre device pe login karte hi aa jati hai.
+- **Account login** — email + password account, forgot-password, profile sheet,
+  sync status aur offline retry. Login kabhi majboori nahi hai; bina account bhi
+  saare lessons, playground, quiz aur cheat sheet chalte hain.
 - **Dostana galti-samjhaya** — error aaye toh Hinglish mein "kya galti hui + kaise theek karein".
 
 ## Curriculum
@@ -48,5 +52,30 @@ function = machine), phir khud code chala ke.
 Plain HTML/CSS/vanilla JS, mobile-first. Real Python ke liye
 [Pyodide](https://pyodide.org) v0.26.4 CDN se lazy-load hota hai (sirf pehle Run pe).
 Lessons/quiz/cheat-sheet bina engine ke bhi chalte hain.
+
+## Account login activate karna (Supabase)
+
+Login system code mein ready hai. Cloud activate karne ke liye:
+
+1. [Supabase](https://supabase.com) pe free project banao.
+2. Dashboard → **SQL Editor** mein [`supabase-schema.sql`](supabase-schema.sql) chalao.
+   Yeh `public.progress` table + Row Level Security banata hai, taaki har user
+   sirf apni progress dekh/badhal sake.
+3. Dashboard → **Authentication → Providers → Email** enable karo.
+   Instant signup/login ke liye **Confirm email** band rakho. Agar confirmation
+   on rakha, website user ko email link kholne ko kahegi aur link ke baad login
+   session khud sambhal legi.
+4. Dashboard → **Authentication → URL Configuration** mein Site URL
+   `https://siddhesh3586.github.io/pyforge-learn-python/` rakho aur yahi URL
+   Redirect URLs mein bhi add karo (password-reset link ke liye zaroori).
+5. Dashboard → **Project Settings → API** se Project URL aur public
+   anon/publishable key copy karke [`auth.js`](auth.js) ke upar
+   `SUPABASE_URL` / `SUPABASE_ANON_KEY` mein bharo.
+6. **Kabhi bhi service_role/secret key website mein mat daalo.** Browser mein
+   sirf public anon/publishable key jati hai; asal suraksha RLS policies deti hain.
+
+Login pe guest + cloud progress merge hoti hai: lessons/exercises/streak jud jate
+hain, XP aur quiz best mein bada wala rehta hai, playground code naya wala rehta hai.
+Password website/localStorage mein kabhi save nahi hota.
 
 Galti hui toh koi baat nahi — sabse hoti hai. 🙌

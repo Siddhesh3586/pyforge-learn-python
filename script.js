@@ -9,19 +9,35 @@
   /* ---------------- state ---------------- */
   function defaultState() {
     return { done: [], exerciseDone: [], xp: 0, quizBest: 0, streakDates: [],
-             playground: null, certName: "", celebrated: false };
+             playground: null, playgroundUpdatedAt: 0, certName: "",
+             celebrated: false, updatedAt: 0 };
+  }
+  function normalizeState(input) {
+    if (window.PyForgeAuth && window.PyForgeAuth.normalizeProgress) {
+      return window.PyForgeAuth.normalizeProgress(input);
+    }
+    var d = defaultState(), s = input && typeof input === "object" ? input : {};
+    for (var k in d) if (s[k] !== undefined) d[k] = s[k];
+    return d;
   }
   function loadState() {
     try {
       var raw = localStorage.getItem(LS_KEY);
       if (!raw) return defaultState();
-      var s = JSON.parse(raw), d = defaultState();
-      for (var k in d) if (s[k] === undefined) s[k] = d[k];
-      return s;
+      return normalizeState(JSON.parse(raw));
     } catch (e) { return defaultState(); }
   }
   var state = loadState();
-  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  var applyingRemoteState = false;
+  function save(opts) {
+    opts = opts || {};
+    if (!opts.preserveTimestamp) state.updatedAt = Date.now();
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+    if (!applyingRemoteState && !opts.skipSync &&
+        window.PyForgeAuth && window.PyForgeAuth.scheduleSync) {
+      window.PyForgeAuth.scheduleSync();
+    }
+  }
 
   function todayKey() {
     var d = new Date();
@@ -164,13 +180,48 @@
     ZeroDivisionError: "0 se bhaag (divide) dene ki koshish hui — maths mein yeh impossible hai. Neeche wala number 0 toh nahi, check karo.",
     IndexError: "List mein utni cheezein hain hi nahi jitna number maanga. Yaad rakho ginti 0 se shuru hoti hai — 3 cheezon ki list mein aakhri number 2 hai.",
     KeyError: "Diary (dictionary) mein woh chaabi (key) hai hi nahi. Chaabi ki spelling check karo.",
-    EOFError: "Input wala box cancel ho gaya, isliye program ruk gaya. Koi baat nahi — phir se chalao aur jawab type karo."
+    EOFError: "Input wala box cancel ho gaya, isliye program ruk gaya. Koi baat nahi — phir se chalao aur jawab type karo.",
+    AttributeError: "Dot (.) ke baad wala naam us cheez ke paas hai hi nahi. Jaise shabd.upper() sahi hai, lekin shabd.galat() nahi chalega. Dot ke baad ki spelling check karo.",
+    ModuleNotFoundError: "Jo library bulayi hai, woh mili nahi. Naam ki spelling check karo — is website mein Python ki aam libraries hi milengi.",
+    ImportError: "Library se cheez laane mein gadbad hui. Library aur cheez, dono ke naam check karo.",
+    RecursionError: "Function khud ko bina ruke baar-baar bula raha hai. Rukne wali shart (base case) lagao."
   };
   function friendlyError(errText) {
     for (var name in FRIENDLY_ERRORS) {
       if (errText.indexOf(name) !== -1) return { name: name, msg: FRIENDLY_ERRORS[name] };
     }
     return null;
+  }
+  /* Pyodide ki andar wali traceback lines user ko mat dikhao — sirf aakhri
+     asal exception line rakho, woh bhi chhoti mono line mein. */
+  function extractFinalError(errText) {
+    var lines = String(errText || "").split("\n")
+      .map(function (l) { return l.trim(); })
+      .filter(Boolean);
+    for (var i = lines.length - 1; i >= 0; i--) {
+      if (/^[A-Za-z_][\w.]*(Error|Exception|Interrupt|Exit)(:.*)?$/.test(lines[i])) {
+        return lines[i];
+      }
+    }
+    for (var j = lines.length - 1; j >= 0; j--) {
+      var line = lines[j];
+      if (/^(Traceback|File\s|coroutine\s*=|eval\(|\^+|During handling|The above exception)/.test(line)) continue;
+      if (line.indexOf("self.code") !== -1 || line.indexOf("<exec>") !== -1) continue;
+      return line;
+    }
+    return "Program ruk gaya";
+  }
+  function errorCardHtml(title, msg, rawLine, gentle) {
+    var html = '<div class="friendly' + (gentle ? " is-gentle" : "") + '">' +
+      '<b class="error-title">' + esc(title) + "</b>" +
+      '<span class="error-msg">' + esc(msg) + "</span>";
+    if (rawLine) {
+      html += '<span class="raw">Computer ki bhasha mein: ' + esc(rawLine) + "</span>";
+    }
+    return html + "</div>";
+  }
+  function stdoutHtml(text) {
+    return text ? '<span class="stdout">' + esc(text) + "</span>" : "";
   }
 
   /* code chalao, output element mein dikhao. Returns Promise<{ok, stdout, error}> */
@@ -193,7 +244,7 @@
 
     function setLoading(msg) {
       outputEl.innerHTML = '<span class="out-label">OUTPUT / JAWAB</span>' +
-        '<span class="loading"><span class="spinner"></span>' + esc(msg) + "</span>";
+        '<div class="loading"><span class="spinner"></span><span>' + esc(msg) + "</span></div>";
     }
     if (!pyodideReady) setLoading("Python engine load ho raha hai… pehli baar thoda time lagega. ☕");
     else setLoading("Chal raha hai…");
@@ -210,30 +261,26 @@
         .then(function () {
           var out = stdoutBuf;
           outputEl.innerHTML = '<span class="out-label">OUTPUT / JAWAB</span>' +
-            esc(out || "(kuch print nahi hua — print() lagaya tha kya?)");
+            stdoutHtml(out || "(kuch print nahi hua — print() lagaya tha kya?)");
           cleanup();
           return { ok: true, stdout: out, error: null };
         })
         .catch(function (err) {
           var raw = String((err && err.message) || err);
-          /* aakhri traceback line sabse kaam ki hai */
-          var lines = raw.split("\n").filter(function (l) { return l.trim(); });
-          var lastLine = lines.length ? lines[lines.length - 1] : raw;
+          var finalLine = extractFinalError(raw);
           var friendly = friendlyError(raw);
-          var html = '<span class="out-label">OUTPUT / JAWAB</span>';
-          if (stdoutBuf) html += esc(stdoutBuf) + "\n";
+          var html = '<span class="out-label">OUTPUT / JAWAB</span>' + stdoutHtml(stdoutBuf);
           if (opts.testCode && raw.indexOf("AssertionError") !== -1) {
-            var assertMsg = lastLine.replace(/^AssertionError:\s*/, "");
-            html += '<span class="friendly"><b>Abhi nahi hua, lekin paas ho! 💪</b><br>' +
-                    esc(assertMsg || "Jawab expected se alag hai.") + "</span>";
+            var assertMsg = finalLine.replace(/^AssertionError:\s*/, "");
+            html += errorCardHtml("Abhi nahi hua, lekin paas ho! 💪",
+              assertMsg || "Jawab expected se alag hai.", null, true);
           } else if (friendly) {
-            html += '<span class="friendly"><b>Galti hui — koi baat nahi, sabse hoti hai! 🙌</b><br>' +
-                    esc(friendly.msg) + "</span>";
-            html += '<span class="raw">Computer ki bhasha mein: ' + esc(lastLine) + "</span>";
+            html += errorCardHtml("Galti hui — koi baat nahi, sabse hoti hai! 🙌",
+              friendly.msg, finalLine, false);
           } else {
-            html += '<span class="friendly"><b>Galti hui — koi baat nahi, sabse hoti hai! 🙌</b><br>' +
-                    "Neeche computer ne jo likha hai, uski aakhri line padho — wahi batati hai kya gadbad hai.</span>";
-            html += '<span class="raw">' + esc(lines.slice(-4).join("\n")) + "</span>";
+            html += errorCardHtml("Galti hui — koi baat nahi, sabse hoti hai! 🙌",
+              "Program beech mein ruk gaya. Neeche wali chhoti line computer ki bhasha mein wajah batati hai — upar wale steps se mila ke dekho.",
+              finalLine, false);
           }
           outputEl.classList.add("is-error");
           outputEl.innerHTML = html;
@@ -243,10 +290,10 @@
     }).catch(function (err) {
       outputEl.classList.add("is-error");
       outputEl.innerHTML = '<span class="out-label">OUTPUT / JAWAB</span>' +
-        '<span class="friendly"><b>Python engine load nahi hua 😕</b><br>' +
-        "Pehli baar engine internet se aata hai — net check karke phir ▶ dabao. " +
-        "Tab tak lessons padho, quiz khelo, cheat sheet dekho — woh bina engine ke bhi chalte hain.</span>" +
-        '<span class="raw">' + esc(String((err && err.message) || err)) + "</span>";
+        errorCardHtml("Python engine load nahi hua 😕",
+          "Pehli baar engine internet se aata hai — net check karke phir ▶ dabao. " +
+          "Tab tak lessons padho, quiz khelo, cheat sheet dekho — woh bina engine ke bhi chalte hain.",
+          extractFinalError(String((err && err.message) || err)), false);
       return { ok: false, stdout: "", error: "engine-load-failed" };
     });
   }
@@ -261,9 +308,10 @@
     editor.innerHTML =
       '<div class="editor-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<span class="editor-title">' + esc(opts.title || "mera_code.py") + "</span></div>" +
-      '<div class="editor-body"><div class="line-nums" aria-hidden="true">1</div></div>';
+      '<div class="editor-body"><div class="line-nums" aria-hidden="true"><span class="line-nums-inner">1</span></div></div>';
     var body = editor.querySelector(".editor-body");
     var nums = editor.querySelector(".line-nums");
+    var numsInner = editor.querySelector(".line-nums-inner");
     var ta = document.createElement("textarea");
     ta.className = "code-input";
     ta.value = opts.code || "";
@@ -282,17 +330,37 @@
 
     function syncNums() {
       var n = ta.value.split("\n").length, s = "";
-      for (var i = 1; i <= n; i++) s += i + "\n";
-      nums.textContent = s;
-      nums.scrollTop = ta.scrollTop;
+      for (var i = 1; i <= n; i++) s += i + (i < n ? "\n" : "");
+      numsInner.textContent = s;
       ta.style.height = "auto";
-      ta.style.height = Math.max(120, ta.scrollHeight) + "px";
+      var maxHeight = Math.min(window.innerHeight * 0.52, 420);
+      ta.style.height = Math.max(132, Math.min(ta.scrollHeight, maxHeight)) + "px";
+      numsInner.style.transform = "translateY(" + (-ta.scrollTop) + "px)";
+    }
+    function guardBlank() {
+      if (!opts.blankGuard) return false;
+      var at = ta.value.indexOf("___");
+      if (at === -1) return false;
+      output.hidden = false;
+      output.classList.remove("is-error");
+      output.innerHTML = '<span class="out-label">OUTPUT / JAWAB</span>' +
+        errorCardHtml("Pehle khaali jagah bharo ✏️",
+          "Pehle ___ wali jagah sahi shabd bharo, phir chalao. Upar wale steps mein jawab chhupa hai — hint bhi le sakte ho.",
+          null, true);
+      ta.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(function () {
+        ta.focus({ preventScroll: true });
+        ta.setSelectionRange(at, at + 3);
+      }, 250);
+      return true;
     }
     ta.addEventListener("input", function () {
       syncNums();
       if (opts.onChange) opts.onChange(ta.value);
     });
-    ta.addEventListener("scroll", function () { nums.scrollTop = ta.scrollTop; });
+    ta.addEventListener("scroll", function () {
+      numsInner.style.transform = "translateY(" + (-ta.scrollTop) + "px)";
+    });
     ta.addEventListener("keydown", function (e) {
       if (e.key === "Tab") {
         e.preventDefault();
@@ -303,11 +371,12 @@
     });
 
     var actions = document.createElement("div");
-    actions.className = "editor-actions";
+    actions.className = "editor-actions run-actions";
     var runBtn = document.createElement("button");
     runBtn.type = "button"; runBtn.className = "btn primary";
     runBtn.textContent = opts.runLabel || "▶ Chala ke dekho";
     runBtn.addEventListener("click", function () {
+      if (guardBlank()) return;
       runBtn.disabled = true;
       var old = runBtn.textContent;
       runBtn.textContent = "⏳ Chal raha hai…";
@@ -336,9 +405,13 @@
 
     return {
       el: wrap, textarea: ta, output: output, actions: actions, runBtn: runBtn,
+      guardBlank: guardBlank,
       getCode: function () { return ta.value; },
       setCode: function (c) { ta.value = c; syncNums(); if (opts.onChange) opts.onChange(c); },
       run: function (runOpts) {
+        if (guardBlank()) {
+          return Promise.resolve({ ok: false, stdout: "", error: "blank-not-filled" });
+        }
         runBtn.disabled = true;
         return runPython(ta.value, output, runOpts || {}).then(function (res) {
           runBtn.disabled = false;
@@ -434,10 +507,14 @@
   $("resetBtn").addEventListener("click", function () {
     if (window.confirm("Pakka? Saari progress (lessons, XP, streak) mit jayegi aur zero se shuru hoga.")) {
       state = defaultState(); save(); renderHome();
+      if (window.PyForgeAuth && window.PyForgeAuth.currentUser()) {
+        window.PyForgeAuth.syncNow("manual");
+      }
       toast("Progress reset ho gayi. Nayi shuruaat! 🌱");
     }
   });
   $("certName").addEventListener("input", function () {
+    if (applyingRemoteState) return;
     state.certName = this.value; save();
   });
   $("certCopyBtn").addEventListener("click", function () {
@@ -469,6 +546,11 @@
         } else toast("✅ Phir se sahi! Practice pakki ho rahi hai.");
         confetti();
       }
+    }
+
+    if (editor.guardBlank && editor.guardBlank()) {
+      verdict(false, "Pehle ___ wali jagah sahi shabd bharo, phir check karo. Hint lene mein koi sharam nahi! 💡");
+      return;
     }
 
     if (check.type === "codeContains") {
@@ -623,7 +705,8 @@
         return "<li>" + esc(s) + "</li>";
       }).join("") + "</ol>";
     var pracEditor = createEditor({ code: lesson.exercise.starter, title: "meri_practice.py",
-      runLabel: "▶ Chala ke dekho", ariaLabel: "Exercise ka code yahan likho" });
+      runLabel: "▶ Chala ke dekho", ariaLabel: "Exercise ka code yahan likho",
+      blankGuard: true });
     pracCard.appendChild(pracEditor.el);
 
     var exActions = document.createElement("div");
@@ -689,6 +772,8 @@
     var isDone = state.done.indexOf(lesson.id) !== -1;
     var completeBtn = document.createElement("button");
     completeBtn.type = "button";
+    completeBtn.setAttribute("data-complete-lesson", lesson.id);
+    completeBtn.setAttribute("data-lesson-xp", String(lesson.xp));
     completeBtn.className = "btn " + (isDone ? "ghost" : "primary") + " big";
     completeBtn.textContent = isDone ? "✅ Yeh lesson ho gaya hai" :
       "🎉 Lesson poora ho gaya! (+" + lesson.xp + " XP)";
@@ -760,7 +845,10 @@
       title: "playground.py",
       ariaLabel: "Playground code — jo marzi likho",
       onChange: function (code) {
-        state.playground = code; save();
+        if (applyingRemoteState) return;
+        state.playground = code;
+        state.playgroundUpdatedAt = Date.now();
+        save();
         $("autosaveNote").textContent = "💾 Save ho gaya " +
           new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" }) +
           " — page band karke aao, code yahi milega.";
@@ -908,10 +996,52 @@
   }
   $("cheatSearch").addEventListener("input", function () { renderCheat(this.value); });
 
+  /* ---------------- account sync integration ---------------- */
+  function applySyncedState(merged) {
+    applyingRemoteState = true;
+    try {
+      state = normalizeState(merged);
+      save({ preserveTimestamp: true, skipSync: true });
+      $("certName").value = state.certName || "";
+      if (playgroundEditor && typeof state.playground === "string") {
+        playgroundEditor.setCode(state.playground);
+      }
+      renderHome();
+      if (!quizState) renderQuizStart();
+      var completeBtn = document.querySelector("[data-complete-lesson]");
+      if (completeBtn) {
+        var lessonId = completeBtn.getAttribute("data-complete-lesson");
+        var xp = completeBtn.getAttribute("data-lesson-xp");
+        if (state.done.indexOf(lessonId) !== -1) {
+          completeBtn.className = "btn ghost big";
+          completeBtn.textContent = "✅ Yeh lesson ho gaya hai";
+        } else {
+          completeBtn.className = "btn primary big";
+          completeBtn.textContent = "🎉 Lesson poora ho gaya! (+" + xp + " XP)";
+        }
+      }
+    } finally {
+      applyingRemoteState = false;
+    }
+  }
+  function progressSummary() {
+    var li = levelInfo();
+    return state.done.length + "/13 lessons · ⭐ " + state.xp + " XP · Level " +
+      li.level + " · 🔥 " + streakCount() + " din streak";
+  }
+
   /* ---------------- init ---------------- */
   if (state.certName) $("certName").value = state.certName;
   renderHome();
   initPlayground();
   renderQuizStart();
   renderCheat("");
+  if (window.PyForgeAuth) {
+    window.PyForgeAuth.init({
+      getState: function () { return state; },
+      applyState: applySyncedState,
+      getSummary: progressSummary,
+      toast: toast
+    });
+  }
 })();

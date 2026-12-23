@@ -28,6 +28,10 @@
     <button type="button" class="nav-btn" data-view="cheat">📋 Cheat Sheet</button>
   </nav>
   <span class="xp-pill" id="xpPill" title="Tumhare XP points">⭐ 0 XP</span>
+  <button class="account-btn" id="accountBtn" type="button" aria-haspopup="dialog" aria-label="Login karo ya account banao">
+    <span class="account-avatar" id="accountAvatar" aria-hidden="true" hidden></span>
+    <span class="account-label" id="accountLabel">Login karo</span>
+  </button>
 </header>
 
 <main class="wrap">
@@ -62,6 +66,7 @@
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <p class="progress-msg" id="progressMsg">Pehla kadam sabse bada hota hai. Lesson 0 sirf 2 minute ka hai. 🌱</p>
+      <p class="sync-status" id="syncStatus" data-sync-state="guest" role="status" aria-live="polite">💾 Guest mode · Progress isi device mein save hai</p>
     </div>
 
     <div class="cert-card reveal" id="certCard" hidden>
@@ -80,7 +85,7 @@
 
     <div class="home-foot reveal">
       <button class="btn danger-ghost" id="resetBtn" type="button">Progress reset karo</button>
-      <p>Progress sirf is browser mein save hoti hai. Dusra phone/browser = nayi shuruaat.</p>
+      <p>Guest mode mein progress isi device mein save hoti hai. Account login karoge toh wahi progress dusre phone pe bhi turant milegi.</p>
     </div>
   </section>
 
@@ -142,10 +147,72 @@
   <button type="button" class="tab-btn" data-view="cheat"><span aria-hidden="true">📋</span>Cheat Sheet</button>
 </nav>
 
+<div class="auth-overlay" id="authOverlay" hidden>
+  <section class="auth-sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-describedby="authSubtitle">
+    <button class="auth-close" id="authClose" type="button" aria-label="Account band karo">✕</button>
+    <div class="auth-brand" aria-hidden="true">
+      <span class="brand-mark"><i class="bm-blue"></i><i class="bm-yellow"></i></span>
+    </div>
+    <h2 id="authTitle">Wapas swagat hai 👋</h2>
+    <p class="auth-subtitle" id="authSubtitle">Login karte hi tumhari saari progression turant aa jayegi.</p>
+
+    <div id="authPanel">
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Login ya account banao">
+        <button type="button" role="tab" data-auth-mode="login" aria-selected="true">Login</button>
+        <button type="button" role="tab" data-auth-mode="signup" aria-selected="false">Account banao</button>
+      </div>
+
+      <p class="auth-setup-note" id="authSetupNote" hidden>
+        ☁️ <b>Cloud login setup pending hai.</b> Abhi progress isi device mein safe save ho rahi hai.
+        Setup complete hote hi yahi se account banega aur progress har device pe milegi.
+      </p>
+
+      <form id="authForm" novalidate>
+        <label class="auth-field" id="emailWrap">
+          <span>Email</span>
+          <input id="authEmail" type="email" inputmode="email" autocomplete="email"
+                 placeholder="naam@example.com" required>
+        </label>
+        <div class="auth-field" id="passwordWrap">
+          <label for="authPassword">Password</label>
+          <div class="password-row">
+            <input id="authPassword" type="password" autocomplete="current-password"
+                   placeholder="Kam se kam 6 characters" minlength="6" required>
+            <button class="password-toggle" id="passwordToggle" type="button" aria-pressed="false">Dikhao</button>
+          </div>
+        </div>
+        <p class="auth-message" id="authMessage" role="alert" aria-live="polite" hidden></p>
+        <button class="btn primary auth-submit" id="authSubmit" type="submit">Login karo</button>
+      </form>
+
+      <button class="auth-link" id="forgotPasswordBtn" type="button">Password bhool gaye?</button>
+      <button class="auth-link" id="authBackBtn" type="button" hidden>← Login pe wapas</button>
+      <p class="auth-privacy">🔒 Password kabhi is website mein save nahi hota. Guest mode bhi hamesha chalega — account sirf progress sync ke liye hai.</p>
+    </div>
+
+    <div id="profilePanel" hidden>
+      <div class="profile-head">
+        <span class="profile-avatar" id="profileAvatar" aria-hidden="true">P</span>
+        <div>
+          <b id="profileEmail">Coder</b>
+          <span id="profileSummary">Progress account mein safe hai</span>
+        </div>
+      </div>
+      <p class="sync-status profile-sync" id="profileSyncStatus" data-sync-state="saved" role="status" aria-live="polite">☁️ Save ho gaya · Account mein progress safe hai</p>
+      <div class="profile-actions">
+        <button class="btn blue" id="syncNowBtn" type="button">☁️ Abhi sync karo</button>
+        <button class="btn ghost" id="logoutBtn" type="button">Logout karo</button>
+      </div>
+      <p class="auth-privacy">Logout ke baad bhi is device wali progress nahi mitegi. Phir login karte hi account wali progress isse jud jayegi.</p>
+    </div>
+  </section>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
 <script src="lessons.js"></script>
+<script src="auth.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
