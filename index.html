@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyForge — Python Seekho, Bilkul Zero Se | Coding ka kuch na aata ho tab bhi</title>
+<meta name="description" content="PyForge: Python seekho baccho jaisi asaan Hinglish mein. Coding ka kuch bhi nahi aata? Yahi se shuru karo, bilkul zero se. 13 lessons, real Python browser mein chalta hai, exercises, quiz aur playground — kuch install nahi karna.">
+<meta property="og:title" content="PyForge — Python Seekho, Bilkul Zero Se">
+<meta property="og:description" content="Coding ka kuch bhi nahi aata? Yahi se shuru karo. 13 asaan lessons, real Python browser mein, exercises + quiz + playground.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siddhesh3586.github.io/pyforge-learn-python/">
+<meta name="theme-color" content="#0e1420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1420'/%3E%3Cpath d='M18 14h16a10 10 0 0 1 10 10v8H28v-6h8v-4H18z' fill='%233776AB'/%3E%3Cpath d='M46 50H30a10 10 0 0 1-10-10v-8h16v6h-8v4h18z' fill='%23FFD43B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#" id="brandHome" aria-label="PyForge home">
+    <span class="brand-mark" aria-hidden="true"><i class="bm-blue"></i><i class="bm-yellow"></i></span>
+    PyForge
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <button type="button" class="nav-btn is-active" data-view="home">📚 Seekho</button>
+    <button type="button" class="nav-btn" data-view="playground">▶ Playground</button>
+    <button type="button" class="nav-btn" data-view="quiz">🧠 Quiz</button>
+    <button type="button" class="nav-btn" data-view="cheat">📋 Cheat Sheet</button>
+  </nav>
+  <span class="xp-pill" id="xpPill" title="Tumhare XP points">⭐ 0 XP</span>
+</header>
+
+<main class="wrap">
+  <!-- ============ HOME / SEEKHO ============ -->
+  <section class="view is-active" id="view-home" aria-label="Lessons">
+    <div class="hero reveal">
+      <p class="eyebrow">PYTHON SEEKHO · BILKUL ZERO SE</p>
+      <h1>Coding ka kuch bhi<br>nahi aata? <span class="hl">Yahi se<br>shuru karo.</span></h1>
+      <p class="sub">Baccho jaisi asaan Hinglish mein Python — ek chhota concept ek baar mein, roz ki zindagi ki misaal ke saath. Har lesson mein khud code chala ke dekhoge. Galti hui toh koi baat nahi, sabse hoti hai. 💪</p>
+      <div class="hero-cta">
+        <button class="btn primary big" id="continueBtn" type="button">▶ Shuru karo — Lesson 0</button>
+        <button class="btn ghost big" id="heroPlayBtn" type="button">Playground kholo</button>
+      </div>
+      <p class="hero-note">🔒 Code tumhare browser mein chalta hai, kuch upload nahi hota. Pehli baar ▶ dabane pe Python engine load hoga — thoda time lagega, phir sab tez.</p>
+    </div>
+
+    <div class="progress-card reveal" aria-label="Tumhari progress">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 84 84" aria-hidden="true">
+          <circle class="ring-bg" cx="42" cy="42" r="36"></circle>
+          <circle class="ring-fg" id="ringFg" cx="42" cy="42" r="36"></circle>
+        </svg>
+        <div class="ring-num"><b id="ringPct">0%</b><span>ho gaya</span></div>
+      </div>
+      <div class="progress-stats">
+        <div class="pstat"><b id="statLessons">0/13</b><span>lessons</span></div>
+        <div class="pstat"><b id="statXp">0</b><span>XP points</span></div>
+        <div class="pstat"><b id="statLevel">Level 1</b><span id="statLevelName">Naya Khiladi</span></div>
+        <div class="pstat"><b id="statStreak">0 din</b><span>streak 🔥</span></div>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-msg" id="progressMsg">Pehla kadam sabse bada hota hai. Lesson 0 sirf 2 minute ka hai. 🌱</p>
+    </div>
+
+    <div class="cert-card reveal" id="certCard" hidden>
+      <div class="cert-inner">
+        <p class="cert-emoji" aria-hidden="true">🏆</p>
+        <h2>Certificate of Awesomeness</h2>
+        <p>Yeh certificate garv se diya jata hai</p>
+        <input class="cert-name" id="certName" type="text" placeholder="Apna naam yahan likho" aria-label="Certificate pe naam" maxlength="40">
+        <p>ko, jisne PyForge ke saare 13 lessons poore karke<br><b>Python ki neev</b> pakki kar li. Ab aage badho, coder! 🐍</p>
+        <button class="btn ghost" id="certCopyBtn" type="button">📋 Certificate text copy karo</button>
+      </div>
+    </div>
+
+    <h2 class="section-title reveal">Tumhara rasta <small>upar se neeche, ek-ek karke — sab khule hain, koi taala nahi</small></h2>
+    <ol class="path" id="lessonPath"></ol>
+
+    <div class="home-foot reveal">
+      <button class="btn danger-ghost" id="resetBtn" type="button">Progress reset karo</button>
+      <p>Progress sirf is browser mein save hoti hai. Dusra phone/browser = nayi shuruaat.</p>
+    </div>
+  </section>
+
+  <!-- ============ LESSON ============ -->
+  <section class="view" id="view-lesson" aria-label="Lesson">
+    <button class="btn ghost back-btn" id="lessonBackBtn" type="button">← Saare lessons</button>
+    <div id="lessonBody"></div>
+  </section>
+
+  <!-- ============ PLAYGROUND ============ -->
+  <section class="view" id="view-playground" aria-label="Playground">
+    <div class="hero small reveal">
+      <p class="eyebrow">PLAYGROUND · KHEL-KHEL MEIN CODE</p>
+      <h1>Jo marzi likho,<br><span class="hl">chala ke dekho.</span></h1>
+      <p class="sub">Yeh tumhari apni jagah hai. Neeche ready-made chhote program hain — chuno, badlo, chalao. Todne se kuch nahi bigdega, befikar khelo.</p>
+    </div>
+    <div class="chip-row reveal" id="snippetRow" role="group" aria-label="Ready-made program chuno"></div>
+    <div class="card reveal">
+      <div id="playgroundEditor"></div>
+      <p class="autosave-note" id="autosaveNote">Code apne aap save ho jata hai is browser mein.</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="view" id="view-quiz" aria-label="Quiz">
+    <div class="hero small reveal">
+      <p class="eyebrow">QUIZ · DIMAAG KI KASRAT</p>
+      <h1>Kitna yaad raha,<br><span class="hl">check karo.</span></h1>
+      <p class="sub">Saare lessons se mile-jule 10 sawaal. Har jawab ke saath samjhaya bhi jayega — galat hua toh bhi seekhoge.</p>
+    </div>
+    <div class="card reveal" id="quizCard"></div>
+  </section>
+
+  <!-- ============ CHEAT SHEET ============ -->
+  <section class="view" id="view-cheat" aria-label="Cheat sheet">
+    <div class="hero small reveal">
+      <p class="eyebrow">CHEAT SHEET · BHOOL JAO TOH YAHAN DEKHO</p>
+      <h1>Sab kuch ek jagah,<br><span class="hl">chhota aur saaf.</span></h1>
+      <p class="sub">Jo bhool jao, yahan dhundho. Har card pe chhota code hai — copy karke playground mein chala sakte ho.</p>
+    </div>
+    <label class="search-box reveal">
+      <span aria-hidden="true">🔎</span>
+      <input type="search" id="cheatSearch" placeholder="Dhundho… jaise loop, list, print" aria-label="Cheat sheet mein dhundho">
+    </label>
+    <div class="cheat-grid" id="cheatGrid"></div>
+    <p class="empty-note" id="cheatEmpty" hidden>Kuch nahi mila. Dusra shabd try karo — jaise “dabba”, “ghumo”, “machine”.</p>
+  </section>
+
+  <footer class="foot">
+    <p><b>PyForge</b> — Python seekho, bilkul zero se. 🐍</p>
+    <p>Asli Python (CPython) tumhare browser mein chalta hai. Pehli baar engine load hone mein thoda time lagta hai, phir sab instant. Code kahin upload nahi hota.</p>
+  </footer>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <button type="button" class="tab-btn is-active" data-view="home"><span aria-hidden="true">📚</span>Seekho</button>
+  <button type="button" class="tab-btn" data-view="playground"><span aria-hidden="true">▶</span>Playground</button>
+  <button type="button" class="tab-btn" data-view="quiz"><span aria-hidden="true">🧠</span>Quiz</button>
+  <button type="button" class="tab-btn" data-view="cheat"><span aria-hidden="true">📋</span>Cheat Sheet</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<script src="lessons.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
