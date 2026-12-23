@@ -1,20 +1,20 @@
 /* PyForge service worker.
-   App shell: network-first for pages, cache-first for static assets.
+   App shell: network-first for pages and code assets (no stale-code mix), cache-first for icons.
    Pyodide CDN: best-effort runtime cache (first Run still needs internet
    once so the engine can download; after that it can work offline). */
 "use strict";
 
-var CACHE_VERSION = "pyforge-v2";
+var CACHE_VERSION = "pyforge-v3";
 var SHELL_CACHE = CACHE_VERSION + "-shell";
 var RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 var APP_SHELL = [
   "./",
   "index.html",
-  "style.css",
-  "lessons.js",
-  "auth.js",
-  "script.js",
-  "features.js",
+  "style.css?v=3",
+  "lessons.js?v=3",
+  "auth.js?v=3",
+  "script.js?v=3",
+  "features.js?v=3",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png"
@@ -23,7 +23,7 @@ var APP_SHELL = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then(function (cache) { return cache.addAll(APP_SHELL); })
+      .then(function (cache) { return cache.addAll(APP_SHELL.map(function (u) { return new Request(u, { cache: "reload" }); })); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -102,7 +102,24 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* Static assets: cache-first, background mein fresh copy la do. */
+  /* Code assets (JS/CSS/manifest): network-first taaki naya version
+     kabhi purane cached code ke saath mix na ho; offline pe cache. */
+  if (/\.(js|css|webmanifest)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response && response.ok) {
+          var copy = response.clone();
+          caches.open(SHELL_CACHE).then(function (cache) {
+            cache.put(request, copy);
+          });
+        }
+        return response;
+      }).catch(function () { return caches.match(request); })
+    );
+    return;
+  }
+
+  /* Icons jaise static assets: cache-first, background refresh. */
   event.respondWith(
     caches.match(request).then(function (cached) {
       var network = fetch(request).then(function (response) {
