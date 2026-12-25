@@ -4,18 +4,19 @@
    once so the engine can download; after that it can work offline). */
 "use strict";
 
-var CACHE_VERSION = "pyforge-v5";
+var CACHE_VERSION = "pyforge-v6";
 var SHELL_CACHE = CACHE_VERSION + "-shell";
 var RUNTIME_CACHE = CACHE_VERSION + "-runtime";
 var APP_SHELL = [
   "./",
   "index.html",
-  "style.css?v=5",
-  "lessons.js?v=5",
-  "auth.js?v=5",
-  "script.js?v=5",
-  "features.js?v=5",
-  "gsap-enhance.js?v=5",
+  "style.css?v=6",
+  "uniqueness.css?v=6",
+  "lessons.js?v=6",
+  "auth.js?v=6",
+  "script.js?v=6",
+  "features.js?v=6",
+  "gsap-enhance.js?v=6",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png"
